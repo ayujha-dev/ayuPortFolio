@@ -1,0 +1,136 @@
+:root,
+[data-theme='normal'] {
+  /* === Normal Theme: Calibrated Light Blue (WCAG AAA Verified) === */
+  --color-bg: #D6E7FF;
+  --color-bg-elevated: #EBF3FF;
+  --color-bg-band: #BED8FF;
+  --color-ink: #0B1221;
+  --color-ink-muted: #263B5E;
+  --color-accent: #1D4ED8;
+  --color-accent-link: #183E9E;
+  --color-accent-bright: #3B82F6;
+
+  --color-cta-bg: #FFAE00;
+  --color-cta-ink: #0B1221;
+  --color-cta-hover-bg: #0B1221;
+  --color-cta-hover-ink: #FFFFFF;
+
+  --color-border-strong: #0B1221;
+  --color-border-subtle: rgba(29, 78, 216, 0.18);
+  --hero-box-bg: rgba(255, 255, 255, 0.44);
+  --surface-glass: rgba(235, 243, 255, 0.84);
+
+  --guitar-color: rgba(11, 18, 33, 0.14);
+  --stadium-grid-stroke: rgba(11, 18, 33, 0.34);
+
+  --color-footer-bg: #0B1221;
+  --color-footer-ink: #EBF3FF;
+  --gold-overlay-opacity: 0;
+}
+
+[data-theme='gold'] {
+  /* === Gold Theme: Obsidian Black + Amber Gold (WCAG AAA Verified) === */
+  --color-bg: #0B0B0D;
+  --color-bg-elevated: #141418;
+  --color-bg-band: #1B1A1F;
+  --color-ink: #FFF7E6;
+  --color-ink-muted: #D9BA73;
+  --color-accent: #FFAE00;
+  --color-accent-link: #FFD15C;
+  --color-accent-bright: #FFD15C;
+
+  --color-cta-bg: #FFAE00;
+  --color-cta-ink: #0B0B0D;
+  --color-cta-hover-bg: #FFF7E6;
+  --color-cta-hover-ink: #0B0B0D;
+
+  --color-border-strong: #FFAE00;
+  --color-border-subtle: rgba(255, 174, 0, 0.24);
+  --hero-box-bg: rgba(255, 174, 0, 0.08);
+  --surface-glass: rgba(20, 20, 24, 0.88);
+
+  --guitar-color: rgba(255, 174, 0, 0.18);
+  --stadium-grid-stroke: rgba(255, 174, 0, 0.26);
+
+  --color-footer-bg: #050507;
+  --color-footer-ink: #FFAE00;
+  --gold-overlay-opacity: 1;
+}
+
+/* === Fluid Typography, Spacing, Borders & Radii === */
+:root {
+  --alt-font: var(--font-gasoek-one), sans-serif;
+  --heading-font: var(--font-alumni-sans), sans-serif;
+  --body-font: var(--font-onest), system-ui, sans-serif;
+  --mono-font: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  --text-xxs: clamp(12px, 2vw, 16px);
+  --text-xs: clamp(14px, 2.5vw, 20px);
+  --text-s: clamp(16px, 3vw, 24px);
+  --text-m: clamp(18px, 3.5vw, 32px);
+  --text-l: clamp(22px, 4vw, 40px);
+  --text-xl: clamp(28px, 4.5vw, 56px);
+  --text-xxl: clamp(36px, 5vw, 72px);
+
+  --headline-xxxxs: clamp(12px, 2vw, 24px);
+  --headline-xxxs: clamp(12px, 2.5vw, 30px);
+  --headline-xxs: clamp(14px, 3vw, 36px);
+  --headline-xs: clamp(16px, 3.5vw, 42px);
+  --headline-s: clamp(20px, 4vw, 60px);
+  --headline-m: clamp(28px, 4.5vw, 84px);
+  --headline-l: clamp(36px, 5vw, 120px);
+  --headline-xl: clamp(48px, 6vw, 180px);
+  --headline-xxl: clamp(72px, 8vw, 360px);
+  --headline-xxxl: clamp(96px, 9vw, 480px);
+  --headline-xxxxl: clamp(120px, 10vw, 600px);
+
+  --site-margin: 5vw;
+  --content-margin: 2.5vw;
+  --content-margin-sm: 1.5vw;
+  --site-margin-outer: 10px;
+  --site-content-width: calc(100vw - (var(--site-margin-outer) * 2));
+  --section-vpad: 15vw;
+
+  --logo-width: clamp(36px, 3vw, 56px);
+  --logo-height: calc(var(--logo-width) * 0.742);
+  --header-height: max(68px, calc(var(--logo-height) + var(--content-margin-sm) * 2));
+
+  --border-width: 2px;
+  --border-xs: clamp(1px, 0.3vw, 3px);
+  --border-s: clamp(1px, 0.4vw, 4px);
+  --border-m: clamp(1px, 0.5vw, 6px);
+  --border-l: clamp(2px, 0.7vw, 8px);
+  --border-xl: clamp(2px, 0.9vw, 10px);
+  --border-xxl: clamp(3px, 1vw, 12px);
+
+  --radius-xxs: clamp(2px, 0.5vw, 4px);
+  --radius-xs: clamp(4px, 0.8vw, 8px);
+  --radius-s: clamp(8px, 1.2vw, 16px);
+  --radius-m: clamp(16px, 2vw, 40px);
+  --radius-l: clamp(24px, 2.5vw, 48px);
+  --radius-xl: clamp(32px, 3vw, 64px);
+  --radius-xxl: clamp(48px, 4vw, 80px);
+
+  --portfolio-card-width: 70vw;
+  --portfolio-card-height: 60vh;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --section-vpad: 10vw;
+    --portfolio-card-width: 88vw;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --border-width: 1.5px;
+    --site-margin-outer: 6px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --border-width: 3px;
+  }
+}

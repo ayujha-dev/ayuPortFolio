@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T03:34:00.000Z",
+  "title": "Design System: Ayush Kumar Jha Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "light-sky-canvas": {
+        "role": "primary",
+        "displayName": "Light Blue Canvas",
+        "canonical": "oklch(92% 0.04 252)",
+        "tonalRamp": ["#0B1221", "#183E9E", "#1D4ED8", "#263B5E", "#BED8FF", "#D6E7FF", "#EBF3FF", "#F3F7FF"]
+      },
+      "cta-amber": {
+        "role": "secondary",
+        "displayName": "Signal Amber Gold",
+        "canonical": "oklch(78% 0.17 72)",
+        "tonalRamp": ["#050507", "#0B0B0D", "#141418", "#1B1A1F", "#D9BA73", "#FFAE00", "#FFD15C", "#FFF7E6"]
+      },
+      "ink-navy": {
+        "role": "neutral",
+        "displayName": "Deep Ink Navy",
+        "canonical": "oklch(17% 0.03 255)",
+        "tonalRamp": ["#0B1221", "#263B5E", "#3B82F6", "#BFD9FF", "#DFECFF", "#DCEBFF", "#E3EEFF", "#FFFFFF"]
+      },
+      "semantic-states": {
+        "role": "semantic",
+        "displayName": "Semantic Status & Cards",
+        "canonical": "oklch(62% 0.17 145)",
+        "tonalRamp": ["#16A34A", "#22C55E", "#B91C1C", "#2B2A28", "#9EB2EB", "#E8F0FC", "#FFEFC7", "#FFFFFF"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Gasoek One", "purpose": "Monumental HEY! headline and 3-letter project/stack codes." },
+      "headline": { "displayName": "Alumni Sans", "purpose": "Uppercase poster titles, section headers, and uppercase navigation labels." },
+      "title": { "displayName": "Alumni Sans Bold", "purpose": "Card headings, lanyard headings, and action controls." },
+      "body": { "displayName": "Onest", "purpose": "Clean factual bio narrative, project summaries, and case study write-ups." },
+      "label": { "displayName": "UI Monospace", "purpose": "Repository tags, status metadata, post-heading scopes, and code snippets." }
+    },
+    "shadows": [
+      { "name": "gold-pill", "value": "0 12px 28px rgba(11, 18, 33, 0.25)", "purpose": "Anchors floating GOLD theme toggle pill over moving stages." },
+      { "name": "lanyard-shadow", "value": "0 18px 36px rgba(11, 18, 33, 0.16)", "purpose": "Lifts hanging Stack cards gently above background vector waves." },
+      { "name": "about-shadow", "value": "0 24px 48px rgba(11, 18, 33, 0.22)", "purpose": "Elevates the About scoreboard card above the interactive pitch." }
+    ],
+    "motion": [
+      { "name": "ease-snappy", "value": "cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Outline buttons, arrows, and micro-interactions." },
+      { "name": "ease-expo", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Entrance sweeps, card reveals, and slide-over Lab drawer." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "768px" },
+      { "name": "tablet", "value": "960px" },
+      { "name": "desktop", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "OutlinePillButton",
+      "kind": "button",
+      "refersTo": "outline-button",
+      "description": "SVG-stroke-animated pill button transitioning smoothly between elevated card fill and Amber Gold / Navy hover fill.",
+      "html": "<button class=\"outline-btn\"><span>View Work</span></button>",
+      "css": ".outline-btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:10px 22px;border-radius:var(--radius-l);background:var(--color-bg-elevated);color:var(--color-ink);}"
+    },
+    {
+      "name": "SwissTopHeader",
+      "kind": "nav",
+      "refersTo": "header-bar",
+      "description": "Fixed 68px Swiss cell header inside 10px frame rails with AYJ morphing monogram and contrast-locked navigation.",
+      "html": "<header class=\"site-header\"><div class=\"header-brand-cell\">AYJ</div></header>",
+      "css": ".site-header{position:fixed;top:0;left:10px;right:10px;height:68px;background:var(--color-bg-elevated);border-bottom:2px solid var(--color-border-strong);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Editorial Light-Blue Paper & Obsidian Gold Instrument Panel",
+    "overview": "Next.js App Router personal developer portfolio pairing Light-Blue Normal (#D6E7FF) and Obsidian Gold (#0B0B0D + #FFAE00) with 10px Swiss outer frame rails, WebGL 12x12 image/video distortion, spring-physics ProfileCard, pendulum Stack cards, Matter.js stadium arena, interactive 6-string guitar physics, and Zod-validated /api/contact delivery.",
+    "keyCharacteristics": [
+      "WCAG AAA verified color pairs across both Light-Blue Normal and Obsidian Gold themes.",
+      "Three.js 12x12 velocity DataTexture supporting both PNG plates and muted MP4 VideoTextures.",
+      "Interactive Matter.js stadium minigame and damped sinusoidal 6-string guitar widget.",
+      "Portal-mounted accessible Lab drawer and 12-row / 6-column page curtain transitions."
+    ],
+    "rules": [
+      {
+        "name": "Heading-First Rule",
+        "body": "Always render headings first inside cards, drawers, and sections with metadata placed below headings.",
+        "section": "typography"
+      },
+      {
+        "name": "WebGL Context Budget Rule",
+        "body": "Enforce a global cap of <= 4 live Three.js WebGL contexts via IntersectionObserver mounting/disposal while showing instant poster fallback.",
+        "section": "motion"
+      }
+    ],
+    "dos": [
+      "Do run verify-runtime.mjs and impeccable detect --json across light and gold modes after UI changes.",
+      "Do preserve prefers-reduced-motion fallbacks on every canvas, GSAP timeline, and Matter.js loop."
+    ],
+    "donts": [
+      "Don't invent fake awards, testimonials, Calendly links, or unverified metrics.",
+      "Don't clip fixed portals inside stacking contexts with z-index traps."
+    ]
+  }
+}
