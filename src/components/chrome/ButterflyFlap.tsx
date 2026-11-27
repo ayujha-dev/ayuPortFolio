@@ -110,16 +110,16 @@ export const ButterflyFlap: React.FC = () => {
         const dy1 = Math.cos(t * w1 * 2) * ry1 * 2 * w1;
         const deg1 = (Math.atan2(dy1, dx1) * 180) / Math.PI + 90;
 
-        const cx2 = mobile ? vw * 0.28 : vw * 0.88;
-        const cy2 = mobile ? vh * 0.18 : vh * 0.28;
-        const rx2 = mobile ? vw * 0.12 : vw * 0.05;
-        const ry2 = mobile ? vh * 0.04 : vh * 0.06;
+        const cx2 = mobile ? vw * 0.84 : vw * 0.88;
+        const cy2 = mobile ? vh * 0.34 : vh * 0.28;
+        const rx2 = mobile ? vw * 0.08 : vw * 0.05;
+        const ry2 = mobile ? vh * 0.035 : vh * 0.06;
         const x2 = cx2 + Math.cos((t + 1.9) * w1 * 0.9) * rx2;
         const y2 = cy2 + Math.sin((t + 1.9) * w1 * 1.8) * ry2;
         const deg2 = 12 * Math.sin(t * 2.1);
 
         gsap.set(b1, { x: x1, y: y1, rotation: deg1 });
-        gsap.set(b2, { x: x2, y: y2, rotation: deg2 });
+        gsap.set(b2, { x: x2, y: y2, rotation: deg2, scale: 0.78 });
 
         fxRuntimeState.butterflies[0] = { x: x1, y: y1 };
         fxRuntimeState.butterflies[1] = { x: x2, y: y2 };
@@ -171,7 +171,7 @@ export const ButterflyFlap: React.FC = () => {
   }, []);
 
   const wingPrimary = isGold ? '#FFAE00' : '#3B82F6';
-  const wingHighlight = isGold ? '#FFD15C' : '#EBF3FF';
+  const wingHighlight = isGold ? '#FFD15C' : '#93C5FD';
   const stroke = isGold ? '#0B0B0D' : '#0B1221';
 
   return (

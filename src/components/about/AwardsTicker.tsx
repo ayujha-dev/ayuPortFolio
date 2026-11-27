@@ -19,23 +19,18 @@ export const AwardsTicker: React.FC<AwardsTickerProps> = ({ items }) => {
     const wrapper = wrapperRef.current;
     if (!track || !wrapper) return;
 
-    const halfWidth = track.scrollWidth / 2;
-    if (halfWidth <= 0) return;
-
+    let disposed = false;
+    let halfWidth = track.scrollWidth / 2;
     let x = 0;
     let speed = -0.65;
     let isDragging = false;
 
-    const tick = () => {
-      if (!isDragging) {
-        x += speed;
-        if (x <= -halfWidth) x += halfWidth;
-        if (x > 0) x -= halfWidth;
-        gsap.set(track, { x });
-      }
+    const wrapX = (val: number) => {
+      if (halfWidth <= 0) return val;
+      let next = val % halfWidth;
+      if (next > 0) next -= halfWidth;
+      return next;
     };
-
-    gsap.ticker.add(tick);
 
     const drag = Draggable.create(track, {
       type: 'x',
@@ -44,18 +39,42 @@ export const AwardsTicker: React.FC<AwardsTickerProps> = ({ items }) => {
         isDragging = true;
       },
       onDrag: () => {
-        x = Number(gsap.getProperty(track, 'x')) || 0;
+        x = wrapX(Number(gsap.getProperty(track, 'x')) || 0);
         const vx = InertiaPlugin.getVelocity(track, 'x') || 0;
         if (Math.abs(vx) > 20) {
           speed = Math.max(-2.2, Math.min(2.2, vx * 0.002));
         }
       },
+      onThrowUpdate: () => {
+        x = wrapX(Number(gsap.getProperty(track, 'x')) || 0);
+      },
       onDragEnd: () => {
+        if (!drag[0]?.isThrowing) isDragging = false;
+      },
+      onThrowComplete: () => {
         isDragging = false;
       },
     });
 
+    const tick = () => {
+      if (!isDragging && !drag[0]?.isThrowing && halfWidth > 0) {
+        x = wrapX(x + speed);
+        gsap.set(track, { x });
+      }
+    };
+
+    gsap.ticker.add(tick);
+
+    const refreshWidth = () => {
+      if (!disposed) halfWidth = track.scrollWidth / 2;
+    };
+    const ro = new ResizeObserver(refreshWidth);
+    ro.observe(track);
+    document.fonts?.ready.then(refreshWidth);
+
     return () => {
+      disposed = true;
+      ro.disconnect();
       gsap.ticker.remove(tick);
       drag.forEach((d) => d.kill());
     };

@@ -360,10 +360,10 @@ export const CURATED_PROJECTS: ProjectEntry[] = [
     ],
     normalColors: {
       cardBg: '#D6E7FF',
-      headerBg: '#1D4ED8',
+      headerBg: '#183E9E',
       headerInk: '#FFFFFF',
       textInk: '#0B1221',
-      accent: '#1D4ED8',
+      accent: '#183E9E',
       border: '#0B1221',
     },
     goldColors: {
@@ -512,10 +512,10 @@ export const STACK_AND_CRAFT: StackCraftItem[] = [
     footerTag: 'MOD → APP',
     normalColors: {
       cardBg: '#DCEBFF',
-      headerBg: '#1D4ED8',
+      headerBg: '#183E9E',
       headerInk: '#FFFFFF',
       textInk: '#0B1221',
-      accent: '#1D4ED8',
+      accent: '#183E9E',
       border: '#0B1221',
     },
     goldColors: {

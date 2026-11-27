@@ -11,7 +11,7 @@ export interface GitHubRepoSummary {
   updated_at: string;
 }
 
-const STATIC_FORK_SNAPSHOTS: ProjectEntry[] = [
+export const STATIC_FORK_SNAPSHOTS: ProjectEntry[] = [
   {
     slug: 'free-programming-books',
     code: 'FPB',
@@ -165,42 +165,51 @@ export function mergeReposWithCurated(
     };
   });
 
+  const usedSlugs = new Set(enrichedCurated.map((p) => p.slug));
   const extraRepos: ProjectEntry[] = liveRepos
     .filter((r) => !seenNames.has(r.name.toLowerCase()) && !r.fork)
-    .map((repo) => ({
-      slug: repo.name.toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
-      code: makeRepoCode(repo.name),
-      title: repo.name,
-      clientOrScope: `GitHub · ${repo.language || 'Web'}`,
-      summary: repo.description || 'Public repository by Ayush Kumar Jha.',
-      tags: [repo.language?.toUpperCase() || 'CODE', `${repo.stargazers_count}★`, 'GITHUB'],
-      isFork: repo.fork,
-      repoUrl: repo.html_url,
-      liveUrl: repo.homepage || undefined,
-      featuredMedia: {
-        type: 'image',
-        src: '/media/bl4nk-plate.png',
-        alt: `${repo.name} repository preview plate`,
-        width: 1200,
-        height: 800,
-      },
-      gallery: [
-        {
+    .map((repo) => {
+      const baseSlug =
+        repo.name
+          .toLowerCase()
+          .replace(/[^a-z0-9-]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'repo';
+      const slug = usedSlugs.has(baseSlug) ? `${baseSlug}-gh` : baseSlug;
+      usedSlugs.add(slug);
+      return {
+        slug,
+        code: makeRepoCode(repo.name),
+        title: repo.name,
+        clientOrScope: `GitHub · ${repo.language || 'Web'}`,
+        summary: repo.description || 'Public repository by Ayush Kumar Jha.',
+        tags: [repo.language?.toUpperCase() || 'CODE', `${repo.stargazers_count}★`, 'GITHUB'],
+        isFork: repo.fork,
+        repoUrl: repo.html_url,
+        liveUrl: repo.homepage || undefined,
+        featuredMedia: {
           type: 'image',
           src: '/media/bl4nk-plate.png',
-          alt: `${repo.name} overview card`,
+          alt: `${repo.name} repository preview plate`,
           width: 1200,
           height: 800,
         },
-      ],
-      normalColors: {
-        cardBg: '#EBF3FF',
-        headerBg: '#1D4ED8',
-        headerInk: '#FFFFFF',
-        textInk: '#0B1221',
-        accent: '#1D4ED8',
-        border: '#0B1221',
-      },
+        gallery: [
+          {
+            type: 'image',
+            src: '/media/bl4nk-plate.png',
+            alt: `${repo.name} overview card`,
+            width: 1200,
+            height: 800,
+          },
+        ],
+        normalColors: {
+          cardBg: '#EBF3FF',
+          headerBg: '#183E9E',
+          headerInk: '#FFFFFF',
+          textInk: '#0B1221',
+          accent: '#183E9E',
+          border: '#0B1221',
+        },
       goldColors: {
         cardBg: '#141418',
         headerBg: '#0B0B0D',
@@ -215,7 +224,8 @@ export function mergeReposWithCurated(
         architecture: repo.description || 'Public GitHub project.',
         deliverables: ['GitHub Repository'],
       },
-    }));
+    };
+    });
 
   return [...enrichedCurated, ...extraRepos];
 }

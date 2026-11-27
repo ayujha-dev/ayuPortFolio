@@ -25,6 +25,7 @@ const NORMAL_VARS: Record<string, string> = {
   '--color-accent': '#1D4ED8',
   '--color-accent-link': '#183E9E',
   '--color-border-strong': '#0B1221',
+  '--color-error': '#991B1B',
 };
 
 const GOLD_VARS: Record<string, string> = {
@@ -36,6 +37,7 @@ const GOLD_VARS: Record<string, string> = {
   '--color-accent': '#FFAE00',
   '--color-accent-link': '#FFD15C',
   '--color-border-strong': '#FFAE00',
+  '--color-error': '#FCA5A5',
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);

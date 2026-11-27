@@ -32,8 +32,12 @@ export const StadiumBall: React.FC<StadiumBallProps> = ({ onGoalLeft, onGoalRigh
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
-    const width = Math.max(container.clientWidth, 480);
-    const height = Math.max(container.clientHeight, 320);
+    const width = Math.max(container.clientWidth, 260);
+    const height = Math.max(container.clientHeight, 220);
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
 
     const engine = Matter.Engine.create({
       gravity: { x: 0, y: 0.85, scale: 0.001 },
@@ -143,6 +147,8 @@ export const StadiumBall: React.FC<StadiumBallProps> = ({ onGoalLeft, onGoalRigh
     Matter.Render.run(render);
 
     return () => {
+      Matter.Events.off(engine, 'collisionStart');
+      Matter.Events.off(render, 'afterRender');
       Matter.Render.stop(render);
       Matter.Runner.stop(runner);
       Matter.World.clear(engine.world, false);

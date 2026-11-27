@@ -31,6 +31,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, delivery: 'resend' }, { status: 200 });
   }
 
+  const safeTopic = topic.replace(/[\r\n]+/g, ' ').trim();
+  const safeName = name.replace(/[\r\n]+/g, ' ').trim();
+
   const resendKey = process.env.RESEND_API_KEY;
   if (resendKey) {
     try {
@@ -44,21 +47,22 @@ export async function POST(req: Request) {
           from: 'Portfolio Contact <onboarding@resend.dev>',
           to: [OWNER.email],
           reply_to: email,
-          subject: `[Portfolio] ${topic} — ${name}`,
-          text: `From: ${name} <${email}>\nTopic: ${topic}\n\n${message}`,
+          subject: `[Portfolio] ${safeTopic} — ${safeName}`,
+          text: `From: ${safeName} <${email}>\nTopic: ${safeTopic}\n\n${message}`,
         }),
       });
       if (resendRes.ok) {
         return NextResponse.json({ ok: true, delivery: 'resend' }, { status: 200 });
       }
-    } catch {
-      /* fallback cleanly */
+      console.error('Resend upstream non-OK:', resendRes.status);
+    } catch (err) {
+      console.error('Resend dispatch error:', err);
     }
   }
 
   const mailtoUrl = `mailto:${OWNER.email}?subject=${encodeURIComponent(
-    `[Portfolio] ${topic} — ${name}`,
-  )}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+    `[Portfolio] ${safeTopic} — ${safeName}`,
+  )}&body=${encodeURIComponent(`From: ${safeName} (${email})\n\n${message}`)}`;
 
   return NextResponse.json({
     ok: true,

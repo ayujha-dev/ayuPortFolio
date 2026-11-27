@@ -9,6 +9,7 @@
   --color-accent: #1D4ED8;
   --color-accent-link: #183E9E;
   --color-accent-bright: #3B82F6;
+  --color-error: #991B1B;
 
   --color-cta-bg: #FFAE00;
   --color-cta-ink: #0B1221;
@@ -38,6 +39,7 @@
   --color-accent: #FFAE00;
   --color-accent-link: #FFD15C;
   --color-accent-bright: #FFD15C;
+  --color-error: #FCA5A5;
 
   --color-cta-bg: #FFAE00;
   --color-cta-ink: #0B0B0D;
@@ -111,8 +113,8 @@
   --radius-xl: clamp(32px, 3vw, 64px);
   --radius-xxl: clamp(48px, 4vw, 80px);
 
-  --portfolio-card-width: 70vw;
-  --portfolio-card-height: 60vh;
+  --portfolio-card-width: min(92vw, 1180px);
+  --portfolio-card-height: auto;
 }
 
 @media (max-width: 1024px) {

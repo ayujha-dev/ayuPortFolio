@@ -7,6 +7,7 @@ import { OutlineButton } from '@/components/ui/OutlineButton';
 interface SubmitState {
   status: 'idle' | 'submitting' | 'sent' | 'fallback' | 'error';
   message?: string;
+  mailtoUrl?: string;
 }
 
 export const ContactForm: React.FC = () => {
@@ -60,7 +61,8 @@ export const ContactForm: React.FC = () => {
       } else {
         setState({
           status: 'fallback',
-          message: `Validated cleanly. Prepared mail handoff to ${OWNER.email}.`,
+          message: `Validated cleanly. Ready to open email draft to ${OWNER.email}.`,
+          mailtoUrl: json.mailtoUrl,
         });
       }
     } catch {
@@ -237,11 +239,20 @@ export const ContactForm: React.FC = () => {
                 fontFamily: 'var(--mono-font)',
                 fontSize: 13,
                 fontWeight: 700,
-                color: state.status === 'error' ? '#B91C1C' : 'var(--color-accent-link)',
+                color: state.status === 'error' ? 'var(--color-error)' : 'var(--color-accent-link)',
               }}
             >
               {state.message}
             </p>
+          )}
+
+          {state.mailtoUrl && (
+            <OutlineButton href={state.mailtoUrl}>
+              <span>Open Email Draft</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" />
+              </svg>
+            </OutlineButton>
           )}
         </div>
       </div>

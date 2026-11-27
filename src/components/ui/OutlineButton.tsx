@@ -27,7 +27,7 @@ export const OutlineButton: React.FC<OutlineButtonProps> = ({
 }) => {
   const uid = useId();
   const ref = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
-  const [hovered, setHovered] = useState(false);
+  const [activeRing, setActiveRing] = useState(false);
   const [perimeter, setPerimeter] = useState(420);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export const OutlineButton: React.FC<OutlineButtonProps> = ({
           ry="22"
           className="outline-btn-rect"
           strokeDasharray={perimeter}
-          strokeDashoffset={hovered ? 0 : Math.round(perimeter * 0.14)}
+          strokeDashoffset={activeRing ? 0 : 14}
         />
       </svg>
       <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
@@ -76,8 +76,10 @@ export const OutlineButton: React.FC<OutlineButtonProps> = ({
         rel={rel}
         aria-label={ariaLabel}
         className={`outline-btn ${className}`.trim()}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseEnter={() => setActiveRing(true)}
+        onMouseLeave={() => setActiveRing(false)}
+        onFocus={() => setActiveRing(true)}
+        onBlur={() => setActiveRing(false)}
         onClick={onClick}
       >
         {inner}
@@ -92,8 +94,10 @@ export const OutlineButton: React.FC<OutlineButtonProps> = ({
       disabled={disabled}
       aria-label={ariaLabel}
       className={`outline-btn ${className}`.trim()}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={() => setActiveRing(true)}
+      onMouseLeave={() => setActiveRing(false)}
+      onFocus={() => setActiveRing(true)}
+      onBlur={() => setActiveRing(false)}
       onClick={onClick}
     >
       {inner}

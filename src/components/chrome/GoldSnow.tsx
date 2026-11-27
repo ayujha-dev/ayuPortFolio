@@ -24,6 +24,7 @@ export const GoldSnow: React.FC = () => {
   const prevGoldRef = useRef(isGold);
   const explodeUntilRef = useRef(0);
   const particlesRef = useRef<SnowParticle[]>([]);
+  const wakeLoopRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     goldRef.current = isGold;
@@ -45,6 +46,9 @@ export const GoldSnow: React.FC = () => {
       explodeUntilRef.current = performance.now() + 650;
     }
     prevGoldRef.current = isGold;
+    if (isGold || performance.now() < explodeUntilRef.current) {
+      wakeLoopRef.current?.();
+    }
   }, [isGold]);
 
   useEffect(() => {
@@ -60,6 +64,7 @@ export const GoldSnow: React.FC = () => {
 
     let vw = window.innerWidth;
     let vh = window.innerHeight;
+    let prevWidth = vw;
     let dpr = Math.min(window.devicePixelRatio || 1, vw < 769 ? 1.5 : 2);
 
     const initParticles = () => {
@@ -80,29 +85,39 @@ export const GoldSnow: React.FC = () => {
       particlesRef.current = list;
     };
 
-    const resize = () => {
+    const resize = (forceInit = false) => {
       vw = window.innerWidth;
       vh = window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, vw < 769 ? 1.5 : 2);
       canvas.width = Math.floor(vw * dpr);
       canvas.height = Math.floor(vh * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      initParticles();
+      if (forceInit || Math.abs(vw - prevWidth) > 2 || !particlesRef.current.length) {
+        prevWidth = vw;
+        initParticles();
+      }
     };
-    resize();
-    window.addEventListener('resize', resize);
+    resize(true);
+    const onResize = () => resize(false);
+    window.addEventListener('resize', onResize);
 
     let last = performance.now();
     let rafId = 0;
 
     const tick = (now: number) => {
+      rafId = 0;
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
 
       const exploding = now < explodeUntilRef.current;
-      const shouldDraw = !document.hidden && (goldRef.current || exploding);
+      const shouldRun = goldRef.current || exploding;
 
-      if (shouldDraw) {
+      if (!shouldRun) {
+        ctx.clearRect(0, 0, vw, vh);
+        return;
+      }
+
+      if (!document.hidden) {
         ctx.clearRect(0, 0, vw, vh);
         const list = particlesRef.current;
         const bList = fxRuntimeState.butterflies;
@@ -152,18 +167,27 @@ export const GoldSnow: React.FC = () => {
           ctx.fillRect(p.x, p.y, p.size * 2, p.size * 2);
         }
         ctx.globalAlpha = 1;
-      } else if (!goldRef.current && !exploding) {
-        ctx.clearRect(0, 0, vw, vh);
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    const wake = () => {
+      if (!rafId) {
+        last = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    wakeLoopRef.current = wake;
+
+    if (goldRef.current || performance.now() < explodeUntilRef.current) {
+      wake();
+    }
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
+      wakeLoopRef.current = null;
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 

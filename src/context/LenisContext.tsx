@@ -25,53 +25,64 @@ export const LenisProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     ensureGsapRegistered();
 
+    let disposed = false;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isDesktop = window.matchMedia('(min-width: 769px)').matches;
-
-    if (reduced || !isDesktop) {
-      ScrollTrigger.refresh();
-      return;
-    }
-
-    const lenis = new Lenis({
-      lerp: 0.15,
-      orientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    });
-
-    lenisRef.current = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
+    const mq = window.matchMedia('(min-width: 769px)');
+    let currentLenis: Lenis | null = null;
 
     const onTick = (time: number) => {
-      lenis.raf(time * 1000);
+      currentLenis?.raf(time * 1000);
     };
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
+
+    const mountMain = () => {
+      if (currentLenis || reduced || !mq.matches) {
+        ScrollTrigger.refresh();
+        return;
+      }
+      const lenis = new Lenis({
+        lerp: 0.15,
+        orientation: 'vertical',
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 2,
+      });
+      currentLenis = lenis;
+      lenisRef.current = lenis;
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(onTick);
+      gsap.ticker.lagSmoothing(0);
+    };
+
+    const destroyMain = () => {
+      if (!currentLenis) return;
+      gsap.ticker.remove(onTick);
+      currentLenis.destroy();
+      currentLenis = null;
+      lenisRef.current = null;
+    };
+
+    mountMain();
 
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
-        ScrollTrigger.refresh();
+        if (!disposed) ScrollTrigger.refresh();
       });
     }
 
-    const mq = window.matchMedia('(min-width: 769px)');
     const onBpChange = () => {
-      if (!mq.matches) {
-        gsap.ticker.remove(onTick);
-        lenis.destroy();
-        lenisRef.current = null;
+      if (mq.matches) {
+        mountMain();
+      } else {
+        destroyMain();
         ScrollTrigger.refresh();
       }
     };
     mq.addEventListener('change', onBpChange);
 
     return () => {
+      disposed = true;
       mq.removeEventListener('change', onBpChange);
-      gsap.ticker.remove(onTick);
-      lenis.destroy();
-      lenisRef.current = null;
+      destroyMain();
     };
   }, []);
 

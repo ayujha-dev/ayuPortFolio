@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ensureGsapRegistered, Observer, SplitText } from '@/lib/gsap';
+import { ensureGsapRegistered, gsap, Observer, SplitText } from '@/lib/gsap';
 import { useTheme } from '@/context/ThemeContext';
 import { useTransitionNav } from '@/context/TransitionContext';
 import type { ProjectEntry } from '@/data/portfolio';
@@ -97,29 +97,28 @@ export const PortfolioCarousel: React.FC<PortfolioCarouselProps> = ({ projects }
     const titleEl = titleRef.current;
     if (!titleEl) return;
 
-    const split = SplitText.create(titleEl, { type: 'words,chars' });
-    const anim = split.chars.length
-      ? window.requestAnimationFrame(() => {
-          import('@/lib/gsap').then(({ gsap }) => {
-            gsap.fromTo(
-              split.chars,
-              { y: 14, opacity: 0 },
-              {
-                y: 0,
-                opacity: 1,
-                duration: 0.36,
-                stagger: 0.015,
-                ease: 'expo.out',
-                clearProps: 'transform,opacity',
-              },
-            );
-          });
-        })
-      : 0;
+    let split: SplitText | null = null;
+    const ctx = gsap.context(() => {
+      split = SplitText.create(titleEl, { type: 'words,chars' });
+      if (split.chars.length) {
+        gsap.fromTo(
+          split.chars,
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.36,
+            stagger: 0.015,
+            ease: 'expo.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+      }
+    }, titleEl);
 
     return () => {
-      if (anim) window.cancelAnimationFrame(anim);
-      split.revert();
+      ctx.revert();
+      split?.revert();
     };
   }, [currentProject.slug]);
 

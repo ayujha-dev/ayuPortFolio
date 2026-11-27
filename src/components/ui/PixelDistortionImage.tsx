@@ -150,7 +150,15 @@ export const PixelDistortionImage: React.FC<PixelDistortionImageProps> = ({
 
     burstRef.current = { trigger: entranceBurst };
 
+    let sessionDisposed = false;
+    let videoCleanup: (() => void) | null = null;
+
     const cleanupGL = () => {
+      sessionDisposed = true;
+      if (videoCleanup) {
+        videoCleanup();
+        videoCleanup = null;
+      }
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = 0;
@@ -176,6 +184,7 @@ export const PixelDistortionImage: React.FC<PixelDistortionImageProps> = ({
         geometry = null;
       }
       if (renderer) {
+        renderer.forceContextLoss?.();
         renderer.dispose();
         renderer = null;
       }
@@ -190,6 +199,7 @@ export const PixelDistortionImage: React.FC<PixelDistortionImageProps> = ({
 
     const initGL = () => {
       if (renderer || activeInstances.size >= MAX_ACTIVE_WEBGL) return;
+      sessionDisposed = false;
       const width = Math.max(container.clientWidth, 1);
       const height = Math.max(container.clientHeight, 1);
 
@@ -225,19 +235,37 @@ export const PixelDistortionImage: React.FC<PixelDistortionImageProps> = ({
 
       if (media.type === 'video' && videoRef.current) {
         const videoEl = videoRef.current;
-        if (videoEl.videoWidth > 0) {
-          texWidth = videoEl.videoWidth;
-          texHeight = videoEl.videoHeight;
-        }
+        const syncVideoMeta = () => {
+          if (sessionDisposed) return;
+          if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+            texWidth = videoEl.videoWidth;
+            texHeight = videoEl.videoHeight;
+            updateResolutionUniform();
+          }
+          if (videoEl.readyState >= 2) {
+            setWebglReady(true);
+          }
+        };
         const vTex = new THREE.VideoTexture(videoEl);
         vTex.colorSpace = THREE.SRGBColorSpace;
         vTex.minFilter = THREE.LinearFilter;
         vTex.magFilter = THREE.LinearFilter;
         mediaTexture = vTex;
-        setWebglReady(true);
+
+        videoEl.addEventListener('loadedmetadata', syncVideoMeta);
+        videoEl.addEventListener('loadeddata', syncVideoMeta);
+        videoCleanup = () => {
+          videoEl.removeEventListener('loadedmetadata', syncVideoMeta);
+          videoEl.removeEventListener('loadeddata', syncVideoMeta);
+        };
+        syncVideoMeta();
       } else {
         const loader = new THREE.TextureLoader();
         mediaTexture = loader.load(posterSrc, (loaded) => {
+          if (sessionDisposed) {
+            loaded.dispose();
+            return;
+          }
           loaded.colorSpace = THREE.SRGBColorSpace;
           const img = loaded.image as { width?: number; height?: number } | undefined;
           if (img?.width && img?.height) {

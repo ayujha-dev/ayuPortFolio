@@ -23,34 +23,74 @@ export const LabDrawer: React.FC<LabDrawerProps> = ({
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const experiment = activeIndex !== null ? experiments[activeIndex] : null;
+  const isOpen = experiment !== null;
 
+  // Entrance clip-path tween, focus management, background inert & scroll lock on open/close only
   useEffect(() => {
-    if (!experiment) return;
+    if (!isOpen) return;
 
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      } else if (e.key === 'ArrowRight' && activeIndex !== null) {
-        onSelectIndex((activeIndex + 1) % experiments.length);
-      } else if (e.key === 'ArrowLeft' && activeIndex !== null) {
-        onSelectIndex((activeIndex - 1 + experiments.length) % experiments.length);
-      }
-    };
-
-    window.addEventListener('keydown', handleKey);
     closeBtnRef.current?.focus();
+    const shell = document.querySelector<HTMLElement>('.swiss-frame-shell');
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (shell) shell.inert = true;
 
     ensureGsapRegistered();
+    let tween: gsap.core.Tween | null = null;
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && panelRef.current) {
-      gsap.fromTo(
+      tween = gsap.fromTo(
         panelRef.current,
         { clipPath: 'inset(0% 0% 0% 100%)' },
         { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42, ease: 'expo.out' },
       );
     }
 
+    return () => {
+      tween?.kill();
+      document.body.style.overflow = prevOverflow;
+      if (shell) shell.inert = false;
+    };
+  }, [isOpen]);
+
+  // Keyboard navigation & Tab focus trap inside active drawer
+  useEffect(() => {
+    if (!isOpen || activeIndex === null) return;
+
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        onSelectIndex((activeIndex + 1) % experiments.length);
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        onSelectIndex((activeIndex - 1 + experiments.length) % experiments.length);
+        return;
+      }
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusables = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [activeIndex, experiment, experiments.length, onClose, onSelectIndex]);
+  }, [activeIndex, experiments.length, isOpen, onClose, onSelectIndex]);
 
   if (!experiment || activeIndex === null) return null;
 

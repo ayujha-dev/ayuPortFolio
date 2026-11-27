@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTransitionNav } from '@/context/TransitionContext';
 import { CURATED_PROJECTS, OWNER } from '@/data/portfolio';
+import { STATIC_FORK_SNAPSHOTS } from '@/lib/github';
 import { useTheme } from '@/context/ThemeContext';
 import { AyjMonogram } from './AyjMonogram';
 
 const HOME_SECTIONS = [
   { id: 'work', label: 'WORK', href: '/#work' },
-  { id: 'services', label: 'STACK', href: '/#services' },
+  { id: 'stack', label: 'STACK', href: '/#stack' },
   { id: 'about', label: 'ABOUT', href: '/#about' },
   { id: 'contact', label: 'CONTACT', href: '/#contact' },
 ] as const;
@@ -20,13 +21,17 @@ export const SiteHeader: React.FC = () => {
   const { theme } = useTheme();
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const mobileBtnRef = useRef<HTMLButtonElement | null>(null);
+  const firstDrawerLinkRef = useRef<HTMLAnchorElement | null>(null);
 
   // Sync dynamic header tint on /work/[slug]
   useEffect(() => {
     const root = document.documentElement;
     if (pathname.startsWith('/work/')) {
       const slug = pathname.replace('/work/', '').replace(/\/+$/, '');
-      const project = CURATED_PROJECTS.find((p) => p.slug === slug);
+      const project =
+        CURATED_PROJECTS.find((p) => p.slug === slug) ??
+        STATIC_FORK_SNAPSHOTS.find((p) => p.slug === slug);
       if (project) {
         const pal = theme === 'gold' ? project.goldColors : project.normalColors;
         root.style.setProperty('--header-tint', pal.headerBg);
@@ -45,7 +50,7 @@ export const SiteHeader: React.FC = () => {
       return;
     }
 
-    const targets = ['hero', 'work', 'services', 'about', 'contact']
+    const targets = ['hero', 'work', 'stack', 'about', 'contact']
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 
@@ -66,11 +71,15 @@ export const SiteHeader: React.FC = () => {
     return () => io.disconnect();
   }, [pathname]);
 
-  // Escape closes mobile drawer
+  // Escape closes mobile drawer and restores trigger focus
   useEffect(() => {
     if (!drawerOpen) return;
+    firstDrawerLinkRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDrawerOpen(false);
+      if (e.key === 'Escape') {
+        setDrawerOpen(false);
+        window.requestAnimationFrame(() => mobileBtnRef.current?.focus());
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -147,6 +156,7 @@ export const SiteHeader: React.FC = () => {
           </a>
 
           <button
+            ref={mobileBtnRef}
             type="button"
             className="header-mobile-btn"
             aria-expanded={drawerOpen}
@@ -167,9 +177,10 @@ export const SiteHeader: React.FC = () => {
           aria-label="Navigation menu"
         >
           <div className="mobile-drawer-links">
-            {HOME_SECTIONS.map((sec) => (
+            {HOME_SECTIONS.map((sec, idx) => (
               <a
                 key={sec.id}
+                ref={idx === 0 ? firstDrawerLinkRef : undefined}
                 href={sec.href}
                 className="mobile-drawer-link"
                 onClick={(e) => handleLink(e, sec.href, { scrollTarget: `#${sec.id}` })}

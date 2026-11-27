@@ -353,9 +353,9 @@ button {
 
 .gold-toggle-pill {
   position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translate3d(-50%, 0, 0);
+  right: calc(var(--site-margin-outer) + 20px);
+  bottom: 18px;
+  transform: translate3d(0, 0, 0);
   z-index: 201;
   display: inline-flex;
   align-items: center;
@@ -373,7 +373,7 @@ button {
 }
 
 .gold-toggle-pill:active {
-  transform: translate3d(-50%, 0, 0) scale(0.96);
+  transform: scale(0.96);
 }
 
 .gold-toggle-label {
@@ -493,8 +493,8 @@ button {
   margin: 0;
   font-family: var(--alt-font);
   font-size: var(--headline-xxxl);
-  line-height: 0.82;
-  letter-spacing: -0.02em;
+  line-height: 0.92;
+  letter-spacing: 0.04em;
   color: var(--color-ink);
   text-transform: uppercase;
 }
@@ -522,7 +522,8 @@ button {
   font-family: var(--heading-font);
   font-weight: 700;
   font-size: clamp(26px, 2.6vw, 38px);
-  line-height: 0.95;
+  line-height: 1;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
@@ -593,7 +594,8 @@ button {
   font-family: var(--heading-font);
   font-weight: 500;
   font-size: var(--headline-xxl);
-  line-height: 0.78;
+  line-height: 0.88;
+  letter-spacing: 0.025em;
   text-transform: uppercase;
   color: var(--color-ink);
 }
@@ -634,8 +636,7 @@ button {
 
 .carousel-card {
   display: grid;
-  grid-template-columns: minmax(270px, 42%) 1fr;
-  min-height: max(460px, var(--portfolio-card-height));
+  grid-template-columns: minmax(280px, 38%) 1fr;
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-l);
   overflow: hidden;
@@ -657,7 +658,8 @@ button {
   margin: 0;
   font-family: var(--alt-font);
   font-size: clamp(54px, 5vw, 84px);
-  line-height: 0.85;
+  line-height: 0.94;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -682,7 +684,8 @@ button {
   font-family: var(--heading-font);
   font-weight: 700;
   font-size: clamp(32px, 3vw, 48px);
-  line-height: 0.92;
+  line-height: 0.98;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
@@ -721,7 +724,8 @@ button {
 
 .carousel-media-pane {
   position: relative;
-  min-height: 320px;
+  aspect-ratio: 3 / 2;
+  min-height: 300px;
   overflow: hidden;
   background: var(--color-bg-band);
 }
@@ -809,7 +813,8 @@ button {
   font-family: var(--heading-font);
   font-weight: 500;
   font-size: var(--headline-xl);
-  line-height: 0.82;
+  line-height: 0.9;
+  letter-spacing: 0.025em;
   text-transform: uppercase;
 }
 
@@ -879,7 +884,8 @@ button {
   margin: 0;
   font-family: var(--alt-font);
   font-size: clamp(46px, 4vw, 66px);
-  line-height: 0.85;
+  line-height: 0.94;
+  letter-spacing: 0.04em;
 }
 
 .service-card-body {

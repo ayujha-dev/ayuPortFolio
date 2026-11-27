@@ -21,13 +21,17 @@ export const ServiceCardScroller: React.FC<ServiceCardScrollerProps> = ({ items 
     const track = trackRef.current;
     if (!viewport || !track) return;
 
+    let disposed = false;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let minX = 0;
     const computeBounds = () => {
+      if (disposed) return;
       minX = Math.min(0, viewport.clientWidth - track.scrollWidth - 24);
     };
     computeBounds();
 
     const applyPendulumTilt = () => {
+      if (reduced) return;
       const vx = InertiaPlugin.getVelocity(track, 'x') || 0;
       const clampedDeg = Math.max(-12, Math.min(12, vx * -0.008));
       cardRefs.current.forEach((card, idx) => {
@@ -38,6 +42,7 @@ export const ServiceCardScroller: React.FC<ServiceCardScrollerProps> = ({ items 
     };
 
     const settleCards = () => {
+      if (reduced) return;
       cardRefs.current.forEach((card) => {
         if (!card) return;
         gsap.to(card, {
@@ -52,7 +57,7 @@ export const ServiceCardScroller: React.FC<ServiceCardScrollerProps> = ({ items 
     const dragInstance = Draggable.create(track, {
       type: 'x',
       bounds: { minX, maxX: 0 },
-      inertia: true,
+      inertia: !reduced,
       edgeResistance: 0.72,
       onDrag: applyPendulumTilt,
       onThrowUpdate: applyPendulumTilt,
@@ -68,8 +73,12 @@ export const ServiceCardScroller: React.FC<ServiceCardScrollerProps> = ({ items 
     };
 
     window.addEventListener('resize', handleResize);
+    document.fonts?.ready.then(handleResize);
     return () => {
+      disposed = true;
       window.removeEventListener('resize', handleResize);
+      gsap.killTweensOf(track);
+      cardRefs.current.forEach((c) => c && gsap.killTweensOf(c));
       dragInstance.forEach((d) => d.kill());
     };
   }, [items.length]);

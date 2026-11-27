@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { CURATED_PROJECTS, type ProjectEntry } from '@/data/portfolio';
 import { useTransitionNav } from '@/context/TransitionContext';
 import { OutlineButton } from '@/components/ui/OutlineButton';
@@ -13,12 +13,8 @@ export interface WorkSectionProps {
 
 export const WorkSection: React.FC<WorkSectionProps> = ({ initialProjects = CURATED_PROJECTS }) => {
   const { navigateTo } = useTransitionNav();
-  const [projects, setProjects] = useState<ProjectEntry[]>(initialProjects);
+  const projects = initialProjects;
   const headingRef = useRef<HTMLHeadingElement | null>(null);
-
-  useEffect(() => {
-    setProjects(initialProjects);
-  }, [initialProjects]);
 
   return (
     <section id="work" className="work-section" aria-label="Selected Work">
