@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { ensureGsapRegistered, gsap, Draggable, InertiaPlugin } from '@/lib/gsap';
-import { useTheme } from '@/context/ThemeContext';
+import { useCircadian } from '@/context/CircadianContext';
 import type { StackCraftItem } from '@/data/portfolio';
 
 export interface ServiceCardScrollerProps {
@@ -10,7 +10,7 @@ export interface ServiceCardScrollerProps {
 }
 
 export const ServiceCardScroller: React.FC<ServiceCardScrollerProps> = ({ items }) => {
-  const { isGold } = useTheme();
+  const { isDark: isGold } = useCircadian();
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);

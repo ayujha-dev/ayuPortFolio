@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { LabExperiment } from '@/data/portfolio';
-import { useTheme } from '@/context/ThemeContext';
+import { useCircadian } from '@/context/CircadianContext';
 import { MediaFrame } from '@/components/ui/MediaFrame';
 import { OutlineButton } from '@/components/ui/OutlineButton';
 import { LabDrawer } from './LabDrawer';
@@ -78,7 +78,7 @@ export interface LabGridProps {
 }
 
 export const LabGrid: React.FC<LabGridProps> = ({ experiments }) => {
-  const { isGold } = useTheme();
+  const { isDark: isGold } = useCircadian();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);

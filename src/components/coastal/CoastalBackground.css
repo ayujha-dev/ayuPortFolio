@@ -1,0 +1,225 @@
+.coastal-bg-root {
+  --sky-zenith: #1f6ec9;
+  --sky-mid: #5ba8ea;
+  --sky-horizon: #c7e8f7;
+  --haze-color: #dff3fb;
+  --haze-opacity: 0.45;
+
+  --celestial-core: #fffdf0;
+  --celestial-glow: #ffe49c;
+  --celestial-halo: #ffd16e;
+  --sun-opacity: 1;
+  --moon-opacity: 0;
+  --star-opacity: 0;
+
+  --cloud-hi: #ffffff;
+  --cloud-mid: #eef5fb;
+  --cloud-shadow: #9ab5d1;
+  --cloud-far: #d7ebf7;
+
+  --ocean-horizon: #185c94;
+  --ocean-deep: #15669c;
+  --ocean-mid: #1a8aa8;
+  --ocean-shallow: #4cc2be;
+  --ocean-crest: #89dfd5;
+  --glint-color: #fffbe6;
+  --glint-opacity: 0.82;
+
+  --foam-bright: #ffffff;
+  --foam-soft: #d9f3f2;
+
+  --sand-dry: #ecd8b3;
+  --sand-mid: #dfc295;
+  --sand-shadow: #c29e6e;
+  --sand-wet: #9a7d58;
+  --sand-sheen: #b9e4f5;
+
+  --palm-trunk-dark: #4c3b2c;
+  --palm-trunk-mid: #6b523d;
+  --palm-trunk-hi: #9a7757;
+
+  --palm-frond-dark: #1c472e;
+  --palm-frond-mid: #2f6c42;
+  --palm-frond-hi: #5e9b56;
+
+  --palm-far-dark: #386452;
+  --palm-far-mid: #4e8068;
+  --palm-far-hi: #7aa885;
+
+  --fg-frond-dark: #102a1d;
+  --fg-frond-mid: #1c442d;
+  --fg-frond-rim: #7fb36b;
+
+  --grass-dark: #3b5c34;
+  --grass-hi: #6d8f4b;
+  --bird-color: #2c4a63;
+  --mote-color: #fff9dc;
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--sky-zenith);
+  touch-action: manipulation;
+  pointer-events: none;
+}
+
+.coastal-bg-root #coast-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  shape-rendering: geometricPrecision;
+}
+
+.coastal-bg-root .parallax-layer,
+.coastal-bg-root .cloud-unit,
+.coastal-bg-root .palm-trunk,
+.coastal-bg-root .palm-crown,
+.coastal-bg-root .palm-frond,
+.coastal-bg-root .fg-frond,
+.coastal-bg-root .seabird {
+  will-change: transform;
+}
+
+/* Unobtrusive bottom-left Circadian Pill + Scroll Hairline */
+.coastal-time-hud {
+  position: fixed;
+  left: 20px;
+  bottom: 18px;
+  z-index: 980;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 13px 7px;
+  border-radius: 999px;
+  background: rgba(12, 20, 32, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.94);
+  font-family: var(--mono-font, ui-monospace, monospace);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  opacity: 0.72;
+  transition: opacity 0.28s ease, background 0.28s ease, border-radius 0.28s ease;
+  pointer-events: auto;
+}
+
+.coastal-time-hud:hover,
+.coastal-time-hud.expanded {
+  opacity: 1;
+  background: rgba(12, 20, 32, 0.82);
+}
+
+.coastal-time-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.coastal-time-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  min-height: 24px;
+}
+
+.coastal-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+  flex-shrink: 0;
+}
+
+.coastal-time-hud.manual .coastal-live-dot {
+  background: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+}
+
+.coastal-time-readout {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.coastal-phase-label {
+  opacity: 0.84;
+}
+
+.coastal-scrubber-wrap {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.coastal-time-hud.expanded .coastal-scrubber-wrap {
+  display: inline-flex;
+}
+
+.coastal-time-slider {
+  width: 108px;
+  accent-color: #fde68a;
+  cursor: pointer;
+  height: 4px;
+}
+
+.coastal-live-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.coastal-live-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.coastal-scroll-hairline {
+  width: 100%;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.coastal-scroll-hairline-fill {
+  height: 100%;
+  width: 100%;
+  background: #fde68a;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (max-width: 640px) {
+  .coastal-time-hud {
+    left: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+  }
+  .coastal-time-slider {
+    width: 82px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coastal-live-dot {
+    box-shadow: none;
+  }
+}

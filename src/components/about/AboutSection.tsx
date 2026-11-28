@@ -1,12 +1,15 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ensureGsapRegistered, gsap, SplitText } from '@/lib/gsap';
+import { ensureGsapRegistered, gsap } from '@/lib/gsap';
 import { ABOUT_DATA, OWNER } from '@/data/portfolio';
 import { OutlineButton } from '@/components/ui/OutlineButton';
 import { useLenis } from '@/context/LenisContext';
 import { StadiumBall } from './StadiumBall';
 import { AwardsTicker } from './AwardsTicker';
+import FlipCard from './FlipCard';
+
+const STACK_PILLS = ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Flutter'] as const;
 
 export const AboutSection: React.FC = () => {
   const { scrollTo } = useLenis();
@@ -14,7 +17,7 @@ export const AboutSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stadiumZoomRef = useRef<HTMLDivElement | null>(null);
   const infoBoxRef = useRef<HTMLDivElement | null>(null);
-  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const flipCardWrapRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     ensureGsapRegistered();
@@ -22,7 +25,7 @@ export const AboutSection: React.FC = () => {
     const section = sectionRef.current;
     const zoomEl = stadiumZoomRef.current;
     const boxEl = infoBoxRef.current;
-    const headingEl = headingRef.current;
+    const cardEl = flipCardWrapRef.current;
     if (!section || !zoomEl || !boxEl) return;
 
     const ctx = gsap.context(() => {
@@ -38,14 +41,27 @@ export const AboutSection: React.FC = () => {
             end: 'bottom top',
             scrub: 0.75,
           },
-        },
+        }
       );
+
+      gsap.from('[data-about-line]', {
+        yPercent: 105,
+        duration: 0.72,
+        stagger: 0.08,
+        ease: 'power4.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: boxEl,
+          start: 'top 84%',
+          once: true,
+        },
+      });
 
       gsap.from(boxEl, {
         y: 36,
         opacity: 0,
         duration: 0.7,
-        ease: 'expo.out',
+        ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: boxEl,
@@ -54,26 +70,92 @@ export const AboutSection: React.FC = () => {
         },
       });
 
-      if (headingEl) {
-        const split = SplitText.create(headingEl, { type: 'words,chars' });
-        gsap.from(split.chars, {
-          yPercent: 95,
-          opacity: 0,
-          stagger: 0.02,
-          duration: 0.55,
-          ease: 'expo.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: boxEl,
-            start: 'top 84%',
-            once: true,
-          },
-        });
+      if (cardEl) {
+        gsap.fromTo(
+          cardEl,
+          { y: 28 },
+          {
+            y: -24,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.9,
+            },
+          }
+        );
       }
     }, section);
 
     return () => ctx.revert();
   }, []);
+
+  const flipFront = (
+    <div className="about-flip-face">
+      <div className="about-flip-top">
+        <span className="about-flip-kicker">ABOUT ME · PROFILE</span>
+        <span className="about-flip-badge">AYJ</span>
+      </div>
+      <div className="about-flip-body">
+        <h3 className="about-flip-title">{OWNER.name}</h3>
+        <p className="about-flip-sub">1st-Year CS @ NST ADYPU, Pune</p>
+        <p className="about-flip-desc">
+          Building fast, clean tools &amp; interactive web apps with <strong>team BL4NK</strong>.
+        </p>
+      </div>
+      <div className="about-flip-footer">
+        <span>Drag or click to flip ↻</span>
+      </div>
+    </div>
+  );
+
+  const flipBack = (
+    <div className="about-flip-face">
+      <div className="about-flip-top">
+        <span className="about-flip-kicker">STACK &amp; LINKS</span>
+        <span className="about-flip-badge">3 YRS</span>
+      </div>
+      <div className="about-flip-body">
+        <p className="about-flip-desc" style={{ marginBottom: 12 }}>
+          3 years designing &amp; building websites · Open-source contributor.
+        </p>
+        <div className="about-flip-pills">
+          {STACK_PILLS.map((item) => (
+            <span key={item} className="about-flip-pill">
+              {item}
+            </span>
+          ))}
+        </div>
+        <div className="about-flip-links">
+          <a
+            href={OWNER.github}
+            target="_blank"
+            rel="noreferrer"
+            data-cursor="VIEW"
+            className="about-flip-link"
+          >
+            GitHub ↗
+          </a>
+          <a
+            href={OWNER.linkedin}
+            target="_blank"
+            rel="noreferrer"
+            data-cursor="VIEW"
+            className="about-flip-link"
+          >
+            LinkedIn ↗
+          </a>
+          <a href={`mailto:${OWNER.email}`} data-cursor="VIEW" className="about-flip-link">
+            Email ↗
+          </a>
+        </div>
+      </div>
+      <div className="about-flip-footer">
+        <span>Click to return ↺</span>
+      </div>
+    </div>
+  );
 
   return (
     <section ref={sectionRef} id="about" className="about-section" aria-label="About Ayush Kumar Jha">
@@ -109,7 +191,7 @@ export const AboutSection: React.FC = () => {
       </div>
 
       <div className="about-pitch-layer">
-        <div className="about-arena-box">
+        <div className="about-arena-box interactive-surface">
           <StadiumBall
             onGoalLeft={() => setScores((s) => ({ ...s, right: s.right + 1 }))}
             onGoalRight={() => setScores((s) => ({ ...s, left: s.left + 1 }))}
@@ -117,23 +199,25 @@ export const AboutSection: React.FC = () => {
         </div>
       </div>
 
-      <div ref={infoBoxRef} className="about-info-box">
+      <div ref={infoBoxRef} className="about-info-box interactive-surface">
         <div className="about-info-grid">
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 18 }}>
             <div>
-              <h2
-                ref={headingRef}
-                style={{
-                  margin: 0,
-                  fontFamily: 'var(--heading-font)',
-                  fontWeight: 600,
-                  fontSize: 'var(--headline-l)',
-                  lineHeight: 0.85,
-                  textTransform: 'uppercase',
-                }}
-              >
-                {ABOUT_DATA.heading}
-              </h2>
+              <div className="masked-line-wrap">
+                <h2
+                  data-about-line
+                  style={{
+                    margin: 0,
+                    fontFamily: 'var(--heading-font)',
+                    fontWeight: 600,
+                    fontSize: 'var(--headline-l)',
+                    lineHeight: 0.88,
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {ABOUT_DATA.heading}
+                </h2>
+              </div>
               <p
                 style={{
                   margin: '10px 0 0',
@@ -174,22 +258,42 @@ export const AboutSection: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
-            {ABOUT_DATA.bioParagraphs.map((paragraph, i) => (
-              <p key={i} style={{ margin: 0, fontSize: 'clamp(15px, 1.25vw, 18px)', lineHeight: 1.55 }}>
-                {paragraph}
-              </p>
-            ))}
+          <div
+            ref={flipCardWrapRef}
+            className="about-flip-dock interactive-surface"
+            data-cursor="DRAG"
+          >
+            <FlipCard
+              front={flipFront}
+              back={flipBack}
+              width={340}
+              height={430}
+              axis="y"
+              flipOnClick
+              draggable
+              tilt
+              tiltMax={10}
+              glare
+              glareOpacity={0.2}
+              radius={24}
+              background="var(--ui-surface-strong)"
+              color="var(--ui-ink)"
+              shadow
+              shadowColor="#000000"
+              shadowOpacity={0.26}
+              ariaLabel="About Ayush Kumar Jha interactive flip card"
+              className="about-flip-card"
+            />
           </div>
 
           <div
             style={{
-              borderLeft: '2px dashed var(--color-border-strong)',
+              borderLeft: '1px solid var(--ui-border)',
               paddingLeft: 'clamp(14px, 2vw, 24px)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
-              gap: 10,
+              gap: 12,
             }}
           >
             <h3
@@ -211,7 +315,7 @@ export const AboutSection: React.FC = () => {
                 display: 'grid',
                 gap: 8,
                 fontSize: 14,
-                lineHeight: 1.45,
+                lineHeight: 1.5,
               }}
             >
               {ABOUT_DATA.beyondTerminal.map((item) => (

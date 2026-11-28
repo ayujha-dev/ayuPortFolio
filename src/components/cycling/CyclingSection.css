@@ -1,0 +1,233 @@
+.cycling-section-root {
+  /* Sky & Atmosphere */
+  --sky-zenith: #6EA5CE;
+  --sky-mid: #A8CCE2;
+  --sky-horizon: #F6E6C9;
+  --sun-core: #FFF9E6;
+  --sun-halo: #FFF0C6;
+
+  /* Clouds */
+  --cloud-highlight: #FFFDF7;
+  --cloud-body: #F5EFE4;
+  --cloud-underside: #D6DFEA;
+
+  /* Rolling Hills & Turf */
+  --hill-far-top: #98B6B4;
+  --hill-far-bottom: #7E9F9E;
+  --hill-far-trees: #7E9D9A;
+
+  --hill-mid-top: #9EC07C;
+  --hill-mid-bottom: #7AA161;
+  --hill-mid-shadow: #678E53;
+
+  --turf-track-top: #8DB565;
+  --turf-track-mid: #749D52;
+  --turf-track-deep: #587F41;
+  --turf-foreground-dark: #2C4828;
+  --turf-foreground-mid: #3E6034;
+
+  /* Cycling Track */
+  --track-shadow: rgba(34, 48, 28, 0.34);
+  --track-curb-light: #DFD8C6;
+  --track-curb-dark: #B5AC97;
+  --track-asphalt: #6D7378;
+  --track-asphalt-sheen: #7D8489;
+  --track-dash: #F4EEDB;
+
+  /* Park Benches */
+  --bench-iron: #31383D;
+  --bench-iron-hi: #546068;
+  --bench-wood-light: #C68D55;
+  --bench-wood-mid: #AD733F;
+  --bench-wood-dark: #855228;
+
+  /* Apple Trees & Fruit */
+  --tree-bark-dark: #5C4030;
+  --tree-bark-mid: #74523E;
+  --tree-bark-hi: #8E6951;
+  --foliage-deep: #3D6B40;
+  --foliage-mid: #568A4A;
+  --foliage-light: #7EB15A;
+  --foliage-sun: #A4CC67;
+  --apple-red: #D44235;
+  --apple-shade: #9E2920;
+  --apple-hi: #FFB3A3;
+
+  /* Cyclist & Bicycle */
+  --bike-frame: #C44938;
+  --bike-frame-hi: #DE6856;
+  --bike-metal: #D5D9DC;
+  --bike-metal-dark: #7B8389;
+  --bike-tire: #2D3236;
+  --bike-tanwall: #D3B284;
+  --bike-leather: #B8763C;
+  --bike-leather-dark: #8A5325;
+
+  --rider-skin: #ECC2A0;
+  --rider-skin-shade: #D8A47E;
+  --rider-hair: #4A3327;
+  --rider-helmet: #ECE5D3;
+  --rider-helmet-band: #496D68;
+  --rider-top: #F5F0E4;
+  --rider-top-shade: #DCD3C0;
+  --rider-pants-near: #334556;
+  --rider-pants-far: #243240;
+  --rider-shoe: #7E4C2E;
+  --rider-scarf: #E79B34;
+  --rider-scarf-shade: #C77A1D;
+  --rider-scarf-stripe: #C44938;
+
+  /* Scoped HUD tokens */
+  --hud-bg: rgba(252, 248, 239, 0.78);
+  --hud-border: rgba(90, 82, 68, 0.18);
+  --hud-text: #2F3834;
+  --hud-accent: #C44938;
+
+  position: relative;
+  width: calc(100% + var(--site-margin-outer) * 2);
+  margin-inline: calc(var(--site-margin-outer) * -1);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.cycling-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sky-horizon);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+}
+
+.cycling-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cycling-section-root .apple-tree {
+  cursor: pointer;
+}
+
+.cycling-section-root .apple-tree:focus-visible {
+  outline: 2px solid var(--hud-accent);
+  outline-offset: 4px;
+}
+
+.cycling-corner-badge {
+  position: absolute;
+  right: 22px;
+  bottom: 24px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--hud-text);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 24px rgba(18, 26, 22, 0.12);
+  transition: background 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+}
+
+.cycling-progress-wrap {
+  position: relative;
+  width: 48px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(128, 128, 128, 0.25);
+  overflow: hidden;
+}
+
+.cycling-progress-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--hud-accent);
+  will-change: width;
+}
+
+.cycling-speed {
+  font-variant-numeric: tabular-nums;
+  min-width: 50px;
+  text-align: right;
+  font-weight: 600;
+}
+
+.cycling-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-left: 10px;
+  border-left: 1px solid var(--hud-border);
+  font-size: 11.5px;
+  opacity: 0.86;
+}
+
+.cycling-hint-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--hud-border);
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.cycling-hint-dismiss:hover {
+  opacity: 1;
+  background: rgba(128, 128, 128, 0.14);
+}
+
+@media (max-width: 720px) {
+  .cycling-corner-badge {
+    right: 12px;
+    bottom: 16px;
+    padding: 6px 11px;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .cycling-progress-wrap {
+    width: 34px;
+  }
+
+  .cycling-hint-text {
+    display: none;
+  }
+
+  .cycling-hint {
+    display: none;
+  }
+}

@@ -1,33 +1,69 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { ensureGsapRegistered, gsap } from '@/lib/gsap';
-import { useTheme } from '@/context/ThemeContext';
 import { useLenis } from '@/context/LenisContext';
 import { OWNER } from '@/data/portfolio';
 import { OutlineButton } from '@/components/ui/OutlineButton';
-import ProfileCard from './ProfileCard';
+import Lanyard from './Lanyard';
+import {
+  buildLanyardBackSvgUrl,
+  buildLanyardFrontSvgUrl,
+  buildLanyardStrapSvgUrl,
+} from './lanyardArtwork';
 
 export const HeroSection: React.FC = () => {
-  const { theme } = useTheme();
   const { scrollTo } = useLenis();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const lanyardWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const lanyardArt = useMemo(
+    () => ({
+      front: buildLanyardFrontSvgUrl(),
+      back: buildLanyardBackSvgUrl(),
+      strap: buildLanyardStrapSvgUrl(),
+    }),
+    []
+  );
 
   useEffect(() => {
     ensureGsapRegistered();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const section = sectionRef.current;
+    const lanyardEl = lanyardWrapRef.current;
     if (!section) return;
 
     const ctx = gsap.context(() => {
+      gsap.from('[data-hero-line]', {
+        yPercent: 105,
+        duration: 0.78,
+        stagger: 0.08,
+        ease: 'power4.out',
+        clearProps: 'transform',
+      });
+
       gsap.from('[data-hero-enter]', {
         y: 18,
         opacity: 0,
-        duration: 0.55,
+        duration: 0.58,
         stagger: 0.08,
-        ease: 'expo.out',
+        ease: 'power3.out',
         clearProps: 'transform,opacity',
       });
+
+      if (lanyardEl) {
+        gsap.to(lanyardEl, {
+          y: -68,
+          opacity: 0.72,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.9,
+          },
+        });
+      }
     }, section);
 
     return () => ctx.revert();
@@ -36,13 +72,19 @@ export const HeroSection: React.FC = () => {
   return (
     <section ref={sectionRef} id="hero" className="hero-section" aria-label="Introduction">
       <div className="hero-left">
-        <h1 className="hero-hey-title" data-hero-enter>
-          HEY!
-        </h1>
+        <div className="masked-line-wrap">
+          <h1 className="hero-hey-title" data-hero-line>
+            HEY!
+          </h1>
+        </div>
 
-        <div className="hero-bio-card" data-hero-enter>
+        <div className="hero-bio-card interactive-surface" data-hero-enter>
           <div className="hero-bio-head">
-            <h2 className="hero-name">{OWNER.name}</h2>
+            <div className="masked-line-wrap">
+              <h2 className="hero-name" data-hero-line>
+                {OWNER.name}
+              </h2>
+            </div>
             <span
               style={{
                 fontFamily: 'var(--mono-font)',
@@ -100,19 +142,22 @@ export const HeroSection: React.FC = () => {
         </div>
       </div>
 
-      <div className="hero-right" data-hero-enter>
-        <ProfileCard
-          avatarUrl="/portrait/ay-portrait.svg"
-          miniAvatarUrl="/portrait/ay-portrait.svg"
-          priority
-          siteTheme={theme}
-          name={OWNER.name}
-          title={OWNER.title}
-          handle={OWNER.handle}
-          status="Available · Pune"
-          statusColor={theme === 'gold' ? '#FFAE00' : '#16A34A'}
-          contactText="Get in Touch"
-          onContactClick={() => scrollTo('#contact-form', { focusSelector: '#contact-name' })}
+      <div
+        ref={lanyardWrapRef}
+        className="hero-right hero-lanyard-stage interactive-surface"
+        data-cursor="DRAG"
+        data-hero-enter
+      >
+        <Lanyard
+          frontImage={lanyardArt.front}
+          backImage={lanyardArt.back}
+          strapImage={lanyardArt.strap}
+          anchor="right"
+          finish="holographic"
+          metal="silver"
+          breeze={0.55}
+          interactive
+          intro
         />
       </div>
     </section>

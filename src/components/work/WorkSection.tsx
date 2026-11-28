@@ -1,30 +1,66 @@
 'use client';
 
-import React, { useRef } from 'react';
-import { CURATED_PROJECTS, type ProjectEntry } from '@/data/portfolio';
-import { useTransitionNav } from '@/context/TransitionContext';
+import React, { useEffect, useRef } from 'react';
+import { ensureGsapRegistered, gsap } from '@/lib/gsap';
+import { OWNER } from '@/data/portfolio';
 import { OutlineButton } from '@/components/ui/OutlineButton';
-import { LangbarScene } from './LangbarScene';
-import { PortfolioCarousel } from './PortfolioCarousel';
+import { PixelQuestionMark } from './PixelQuestionMark';
 
-export interface WorkSectionProps {
-  initialProjects?: ProjectEntry[];
-}
+export const WorkSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const cardRef = useRef<HTMLElement | null>(null);
 
-export const WorkSection: React.FC<WorkSectionProps> = ({ initialProjects = CURATED_PROJECTS }) => {
-  const { navigateTo } = useTransitionNav();
-  const projects = initialProjects;
-  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  useEffect(() => {
+    ensureGsapRegistered();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const section = sectionRef.current;
+    const card = cardRef.current;
+    if (!section) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('[data-work-line]', {
+        yPercent: 105,
+        duration: 0.72,
+        stagger: 0.08,
+        ease: 'power4.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 80%',
+          once: true,
+        },
+      });
+
+      if (card) {
+        gsap.fromTo(
+          card,
+          { y: 24 },
+          {
+            y: -20,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.9,
+            },
+          }
+        );
+      }
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section id="work" className="work-section" aria-label="Selected Work">
-      <LangbarScene />
-
+    <section ref={sectionRef} id="work" className="work-section" aria-label="Selected Work">
       <div className="work-header-row">
         <div>
-          <h2 ref={headingRef} className="work-big-heading">
-            WORK
-          </h2>
+          <div className="masked-line-wrap">
+            <h2 data-work-line className="work-big-heading">
+              WORK
+            </h2>
+          </div>
           <p
             style={{
               margin: '10px 0 0',
@@ -36,48 +72,58 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ initialProjects = CURA
               color: 'var(--color-ink-muted)',
             }}
           >
-            CURATED BUILDS, BL4NK UTILITIES &amp; CLIENT-SIDE AI ({projects.length} REPOSITORIES)
+            OPEN SOURCE REPOSITORIES &amp; ONE QUIET BUILD
           </p>
         </div>
 
-        <OutlineButton
-          href="/lab"
-          onClick={(e) => {
-            e.preventDefault();
-            navigateTo('/lab');
-          }}
-        >
-          <span>Open Experimental Lab</span>
+        <OutlineButton href={OWNER.github} target="_blank" rel="noreferrer">
+          <span>github.com/ayujha-dev</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
+            <path d="M7 17L17 7M9 7h8v8" />
           </svg>
         </OutlineButton>
       </div>
 
-      <PortfolioCarousel projects={projects} />
+      <article ref={cardRef} className="secret-teaser-card interactive-surface">
+        <div className="secret-teaser-visual" aria-hidden="true">
+          <img
+            src="/media/secret-teaser.png"
+            alt=""
+            className="secret-teaser-img"
+            loading="lazy"
+          />
+          <div className="secret-teaser-pixel-overlay">
+            <PixelQuestionMark size={72} />
+          </div>
+        </div>
 
-      <div className="work-repo-strip">
-        <span
-          style={{
-            fontFamily: 'var(--mono-font)',
-            fontSize: 13,
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-          }}
-        >
-          ALL CODE SHIPPED OPENLY ON GITHUB · EXCLUDING PRIVATE SECRET PROJECT ?
-        </span>
-        <span
-          style={{
-            fontFamily: 'var(--mono-font)',
-            fontSize: 12,
-            color: 'var(--color-ink-muted)',
-          }}
-        >
-          Interactive 12×12 WebGL Distortion · VideoTexture &amp; Keyboard Navigation
-        </span>
-      </div>
+        <div className="secret-teaser-copy">
+          <span className="secret-teaser-tag">PRIVATE REPOSITORY · IN PROGRESS</span>
+          <h3 className="secret-teaser-title">SECRET Project ?</h3>
+          <p className="secret-teaser-body">
+            Currently under wraps while the core architecture settles. Explore all public builds,
+            experiments, and open-source contributions directly on{' '}
+            <a
+              href={OWNER.github}
+              target="_blank"
+              rel="noreferrer"
+              data-cursor="VIEW"
+              className="secret-teaser-inline-link"
+            >
+              github.com/ayujha-dev
+            </a>
+            .
+          </p>
+          <div className="secret-teaser-actions">
+            <OutlineButton href={OWNER.github} target="_blank" rel="noreferrer">
+              <span>Explore on GitHub</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" />
+              </svg>
+            </OutlineButton>
+          </div>
+        </div>
+      </article>
     </section>
   );
 };

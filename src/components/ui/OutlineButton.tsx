@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { ensureGsapRegistered, gsap } from '@/lib/gsap';
 
 interface OutlineButtonProps {
   children: React.ReactNode;
@@ -45,6 +46,41 @@ export const OutlineButton: React.FC<OutlineButtonProps> = ({
     return () => ro.disconnect();
   }, []);
 
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || disabled) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    ensureGsapRegistered();
+    const ctx = gsap.context(() => {
+      const xTo = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' });
+      const yTo = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' });
+
+      const onMove = (e: PointerEvent) => {
+        const rect = el.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+        const relY = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+        xTo(relX * 10);
+        yTo(relY * 8);
+      };
+
+      const onLeave = () => {
+        xTo(0);
+        yTo(0);
+      };
+
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerleave', onLeave);
+      return () => {
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerleave', onLeave);
+      };
+    }, el);
+
+    return () => ctx.revert();
+  }, [disabled]);
+
   const inner = (
     <>
       <svg className="outline-btn-svg" aria-hidden="true">
@@ -75,7 +111,8 @@ export const OutlineButton: React.FC<OutlineButtonProps> = ({
         target={target}
         rel={rel}
         aria-label={ariaLabel}
-        className={`outline-btn ${className}`.trim()}
+        data-cursor="VIEW"
+        className={`outline-btn interactive-surface ${className}`.trim()}
         onMouseEnter={() => setActiveRing(true)}
         onMouseLeave={() => setActiveRing(false)}
         onFocus={() => setActiveRing(true)}
@@ -93,7 +130,7 @@ export const OutlineButton: React.FC<OutlineButtonProps> = ({
       type={type}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`outline-btn ${className}`.trim()}
+      className={`outline-btn interactive-surface ${className}`.trim()}
       onMouseEnter={() => setActiveRing(true)}
       onMouseLeave={() => setActiveRing(false)}
       onFocus={() => setActiveRing(true)}

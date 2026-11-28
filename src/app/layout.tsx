@@ -39,17 +39,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      data-theme="normal"
       suppressHydrationWarning
       className={`${gasoekOne.variable} ${alumniSans.variable} ${onest.variable}`}
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('ayujha-theme');if(t==='gold')document.documentElement.dataset.theme='gold';}catch(e){}`,
-          }}
-        />
-      </head>
       <body>
         <AppShell>{children}</AppShell>
       </body>

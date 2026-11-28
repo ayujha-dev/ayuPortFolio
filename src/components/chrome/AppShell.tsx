@@ -1,45 +1,35 @@
 'use client';
 
 import React from 'react';
-import { ThemeProvider } from '@/context/ThemeContext';
+import { CircadianProvider } from '@/context/CircadianContext';
 import { LenisProvider } from '@/context/LenisContext';
 import { TransitionProvider } from '@/context/TransitionContext';
-import { LoadingSequence } from './LoadingSequence';
+import { CoastalBackground } from '@/components/coastal/CoastalBackground';
 import { SiteHeader } from './SiteHeader';
-import { TransitionOverlay } from './TransitionOverlay';
-import { GoldSnow } from './GoldSnow';
-import { ButterflyFlap } from './ButterflyFlap';
-import { GoldTogglePill } from './GoldTogglePill';
 import { SiteFooter } from './SiteFooter';
+import { TransitionOverlay } from './TransitionOverlay';
+import { CursorPill } from './CursorPill';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <ThemeProvider>
+    <CircadianProvider>
       <LenisProvider>
         <TransitionProvider>
+          <CoastalBackground />
           <a href="#main-content" className="skip-link">
-            Skip to content
+            Skip to main content
           </a>
-
           <div className="swiss-frame-shell">
-            <div className="swiss-rail-left" aria-hidden="true" />
-            <div className="swiss-rail-right" aria-hidden="true" />
-
             <SiteHeader />
-
             <main id="main-content" className="swiss-main">
               {children}
-              <SiteFooter />
             </main>
+            <SiteFooter />
           </div>
-
-          <GoldSnow />
-          <ButterflyFlap />
-          <GoldTogglePill />
+          <CursorPill />
           <TransitionOverlay />
-          <LoadingSequence />
         </TransitionProvider>
       </LenisProvider>
-    </ThemeProvider>
+    </CircadianProvider>
   );
 };

@@ -1,22 +1,16 @@
-import React from 'react';
-import { getMergedPortfolioProjects } from '@/lib/github';
 import { HeroSection } from '@/components/hero/HeroSection';
-import { WorkSection } from '@/components/work/WorkSection';
-import { ServiceSection } from '@/components/services/ServiceSection';
 import { AboutSection } from '@/components/about/AboutSection';
+import { CyclingSection } from '@/components/cycling/CyclingSection';
+import { WorkSection } from '@/components/work/WorkSection';
 import { ContactSection } from '@/components/contact/ContactSection';
 
-export const revalidate = 3600;
-
-export default async function HomePage() {
-  const initialProjects = await getMergedPortfolioProjects();
-
+export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <WorkSection initialProjects={initialProjects} />
-      <ServiceSection />
       <AboutSection />
+      <CyclingSection />
+      <WorkSection />
       <ContactSection />
     </>
   );

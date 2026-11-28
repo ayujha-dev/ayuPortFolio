@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ensureGsapRegistered, gsap, Observer, SplitText } from '@/lib/gsap';
-import { useTheme } from '@/context/ThemeContext';
+import { useCircadian } from '@/context/CircadianContext';
 import { useTransitionNav } from '@/context/TransitionContext';
 import type { ProjectEntry } from '@/data/portfolio';
 import { OutlineButton } from '@/components/ui/OutlineButton';
@@ -14,7 +14,7 @@ export interface PortfolioCarouselProps {
 }
 
 export const PortfolioCarousel: React.FC<PortfolioCarouselProps> = ({ projects }) => {
-  const { isGold } = useTheme();
+  const { isDark: isGold } = useCircadian();
   const { navigateTo } = useTransitionNav();
   const [filterMode, setFilterMode] = useState<'curated' | 'all'>('curated');
   const [activeIndex, setActiveIndex] = useState(0);

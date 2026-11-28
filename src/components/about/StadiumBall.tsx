@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Matter from 'matter-js';
-import { useTheme } from '@/context/ThemeContext';
+import { useCircadian } from '@/context/CircadianContext';
 
 export interface StadiumBallProps {
   onGoalLeft: () => void;
@@ -10,7 +10,7 @@ export interface StadiumBallProps {
 }
 
 export const StadiumBall: React.FC<StadiumBallProps> = ({ onGoalLeft, onGoalRight }) => {
-  const { isGold } = useTheme();
+  const { isDark: isGold } = useCircadian();
   const hitAreaRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ballBodyRef = useRef<Matter.Body | null>(null);

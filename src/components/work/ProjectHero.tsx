@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { useTheme } from '@/context/ThemeContext';
+import { useCircadian } from '@/context/CircadianContext';
 import { useTransitionNav } from '@/context/TransitionContext';
 import { useLenis } from '@/context/LenisContext';
 import type { ProjectEntry } from '@/data/portfolio';
@@ -17,7 +17,7 @@ export interface ProjectHeroProps {
 }
 
 export const ProjectHero: React.FC<ProjectHeroProps> = ({ project, prevSlug, nextSlug }) => {
-  const { isGold } = useTheme();
+  const { isDark: isGold } = useCircadian();
   const { navigateTo } = useTransitionNav();
   const { mountScopedLenis } = useLenis();
   const wrapperRef = useRef<HTMLDivElement | null>(null);

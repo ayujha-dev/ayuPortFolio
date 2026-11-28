@@ -49,19 +49,20 @@ export const LenisProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       currentLenis = lenis;
       lenisRef.current = lenis;
       lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(onTick);
-      gsap.ticker.lagSmoothing(0);
     };
 
     const destroyMain = () => {
       if (!currentLenis) return;
-      gsap.ticker.remove(onTick);
       currentLenis.destroy();
       currentLenis = null;
       lenisRef.current = null;
     };
 
-    mountMain();
+    const gsapCtx = gsap.context(() => {
+      mountMain();
+      gsap.ticker.add(onTick);
+      gsap.ticker.lagSmoothing(0);
+    });
 
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
@@ -82,6 +83,8 @@ export const LenisProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => {
       disposed = true;
       mq.removeEventListener('change', onBpChange);
+      gsap.ticker.remove(onTick);
+      gsapCtx.revert();
       destroyMain();
     };
   }, []);

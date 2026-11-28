@@ -5,12 +5,11 @@ import { usePathname } from 'next/navigation';
 import { useTransitionNav } from '@/context/TransitionContext';
 import { CURATED_PROJECTS, OWNER } from '@/data/portfolio';
 import { STATIC_FORK_SNAPSHOTS } from '@/lib/github';
-import { useTheme } from '@/context/ThemeContext';
+import { useCircadian } from '@/context/CircadianContext';
 import { AyjMonogram } from './AyjMonogram';
 
 const HOME_SECTIONS = [
   { id: 'work', label: 'WORK', href: '/#work' },
-  { id: 'stack', label: 'STACK', href: '/#stack' },
   { id: 'about', label: 'ABOUT', href: '/#about' },
   { id: 'contact', label: 'CONTACT', href: '/#contact' },
 ] as const;
@@ -18,7 +17,7 @@ const HOME_SECTIONS = [
 export const SiteHeader: React.FC = () => {
   const pathname = usePathname();
   const { navigateTo } = useTransitionNav();
-  const { theme } = useTheme();
+  const { isDark } = useCircadian();
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const mobileBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -33,7 +32,7 @@ export const SiteHeader: React.FC = () => {
         CURATED_PROJECTS.find((p) => p.slug === slug) ??
         STATIC_FORK_SNAPSHOTS.find((p) => p.slug === slug);
       if (project) {
-        const pal = theme === 'gold' ? project.goldColors : project.normalColors;
+        const pal = isDark ? project.goldColors : project.normalColors;
         root.style.setProperty('--header-tint', pal.headerBg);
         root.style.setProperty('--header-ink', pal.headerInk);
         return;
@@ -41,7 +40,7 @@ export const SiteHeader: React.FC = () => {
     }
     root.style.removeProperty('--header-tint');
     root.style.removeProperty('--header-ink');
-  }, [pathname, theme]);
+  }, [pathname, isDark]);
 
   // Active section tracker via IntersectionObserver
   useEffect(() => {
