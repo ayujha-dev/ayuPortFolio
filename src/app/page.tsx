@@ -1,17 +1,28 @@
-import { HeroSection } from '@/components/hero/HeroSection';
-import { AboutSection } from '@/components/about/AboutSection';
-import { CyclingSection } from '@/components/cycling/CyclingSection';
-import { WorkSection } from '@/components/work/WorkSection';
-import { ContactSection } from '@/components/contact/ContactSection';
+import { getMergedPortfolioProjects } from '@/lib/github';
+import { HeroSection } from '@/components/sections/HeroSection';
+import { SectionWaveBanner } from '@/components/sections/SectionWaveBanner';
+import { SelectedWorksSection } from '@/components/sections/SelectedWorksSection';
+import { LabPreviewSection } from '@/components/sections/LabPreviewSection';
+import { AboutSection } from '@/components/sections/AboutSection';
+import { ToolboxSection } from '@/components/sections/ToolboxSection';
+import { ContactSection } from '@/components/sections/ContactSection';
 
-export default function HomePage() {
+export const revalidate = 3600;
+
+export default async function HomePage() {
+  const initialProjects = await getMergedPortfolioProjects();
+
   return (
     <>
       <HeroSection />
-      <AboutSection />
-      <CyclingSection />
-      <WorkSection />
-      <ContactSection />
+      <div style={{ position: 'relative', zIndex: 2 }}>
+        <SectionWaveBanner />
+        <SelectedWorksSection initialProjects={initialProjects} />
+        <LabPreviewSection />
+        <AboutSection />
+        <ToolboxSection />
+        <ContactSection />
+      </div>
     </>
   );
 }

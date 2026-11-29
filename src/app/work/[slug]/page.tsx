@@ -1,7 +1,6 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
 import { getMergedPortfolioProjects } from '@/lib/github';
-import { ProjectHero } from '@/components/work/ProjectHero';
+import { ProjectCaseStudy } from '@/components/work/ProjectCaseStudy';
 
 export const revalidate = 3600;
 
@@ -24,5 +23,5 @@ export default async function WorkSlugPage({ params }: WorkSlugPageProps) {
   const prevSlug = projects[(index - 1 + projects.length) % projects.length].slug;
   const nextSlug = projects[(index + 1) % projects.length].slug;
 
-  return <ProjectHero project={project} prevSlug={prevSlug} nextSlug={nextSlug} />;
+  return <ProjectCaseStudy project={project} prevSlug={prevSlug} nextSlug={nextSlug} />;
 }

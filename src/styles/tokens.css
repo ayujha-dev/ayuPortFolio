@@ -1,78 +1,73 @@
+/* Matte Black, Frosted Glass & Signal Orange Design Tokens */
+:root,
+[data-theme='dark'] {
+  --c-bg: #0D0D0F;
+  --c-raised: #16161A;
+  --c-inset: #1C1C22;
+  --c-glass-bg: rgba(24, 24, 30, 0.84);
+  --c-glass-border: rgba(255, 255, 255, 0.18);
+  --c-accent: #FF5A1F;
+  --c-accent-hover: #E04812;
+  --c-accent-soft: rgba(255, 90, 31, 0.16);
+  --c-text: #F5F5F7;
+  --c-off-text: #F5F5F7;
+  --c-text-2: #A1A1AA;
+  --c-text-3: #71717A;
+  --c-text-ghost: rgba(245, 245, 247, 0.5);
+  --c-text-dim: rgba(245, 245, 247, 0.28);
+  --c-text-faint: rgba(255, 255, 255, 0.08);
+  --c-border: rgba(255, 255, 255, 0.08);
+  --c-border-subtle: rgba(255, 255, 255, 0.05);
+  --c-border-hard: rgba(255, 255, 255, 0.14);
+  --c-grid: rgba(255, 255, 255, 0.1);
+  --c-code: #27272A;
+  --c-skeleton: #1C1C22;
+  --c-contrast-bg: #F5F5F7;
+  --c-contrast-text: #0D0D0F;
+}
+
+[data-theme='light'] {
+  --c-bg: #F4F3F0;
+  --c-raised: #FFFFFF;
+  --c-inset: #E8E6E1;
+  --c-glass-bg: rgba(255, 255, 255, 0.72);
+  --c-glass-border: rgba(13, 13, 15, 0.12);
+  --c-accent: #FF5A1F;
+  --c-accent-hover: #E04812;
+  --c-accent-soft: rgba(255, 90, 31, 0.14);
+  --c-text: #0D0D0F;
+  --c-off-text: #16161A;
+  --c-text-2: #52525B;
+  --c-text-3: #71717A;
+  --c-text-ghost: rgba(13, 13, 15, 0.52);
+  --c-text-dim: rgba(13, 13, 15, 0.28);
+  --c-text-faint: rgba(13, 13, 15, 0.08);
+  --c-border: rgba(13, 13, 15, 0.09);
+  --c-border-subtle: rgba(13, 13, 15, 0.05);
+  --c-border-hard: rgba(13, 13, 15, 0.16);
+  --c-grid: rgba(13, 13, 15, 0.12);
+  --c-code: #E8E6E1;
+  --c-skeleton: #E4E2DD;
+  --c-contrast-bg: #0D0D0F;
+  --c-contrast-text: #F5F5F7;
+}
+
 :root {
-  /* === Adaptive Circadian UI Tokens (Driven Live by CircadianContext) === */
-  --ui-surface: rgba(246, 250, 255, 0.78);
-  --ui-surface-strong: rgba(255, 255, 255, 0.90);
-  --ui-border: rgba(11, 24, 44, 0.24);
-  --ui-ink: #0B1221;
-  --ui-ink-muted: #283D5E;
-  --ui-accent: #183E9E;
-  --ui-accent-ink: #FFFFFF;
-
-  --color-bg: transparent;
-  --color-bg-elevated: var(--ui-surface-strong);
-  --color-bg-band: var(--ui-surface);
-  --color-ink: var(--ui-ink);
-  --color-ink-muted: var(--ui-ink-muted);
-  --color-accent: var(--ui-accent);
-  --color-accent-link: var(--ui-accent);
-  --color-accent-bright: #3B82F6;
-  --color-error: #991B1B;
-
-  --color-cta-bg: var(--ui-accent);
-  --color-cta-ink: var(--ui-accent-ink);
-  --color-cta-hover-bg: var(--ui-ink);
-  --color-cta-hover-ink: #FFFFFF;
-
-  --color-border-strong: var(--ui-border);
-  --color-border-subtle: rgba(24, 62, 158, 0.16);
-  --hero-box-bg: var(--ui-surface);
-  --surface-glass: var(--ui-surface);
-
-  --color-footer-bg: var(--ui-surface-strong);
-  --color-footer-ink: var(--ui-ink);
-
-  /* === Fluid Typography, Spacing, Borders & Radii === */
-  --alt-font: var(--font-gasoek-one), sans-serif;
-  --heading-font: var(--font-alumni-sans), sans-serif;
-  --body-font: var(--font-onest), system-ui, sans-serif;
-  --mono-font: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-
-  --text-xxs: clamp(12px, 2vw, 16px);
-  --text-xs: clamp(14px, 2.5vw, 20px);
-  --text-s: clamp(16px, 3vw, 24px);
-  --text-m: clamp(18px, 3.5vw, 32px);
-  --text-l: clamp(22px, 4vw, 40px);
-  --text-xl: clamp(28px, 4.5vw, 56px);
-  --text-xxl: clamp(36px, 5vw, 72px);
-
-  --headline-xxxxs: clamp(12px, 2vw, 24px);
-  --headline-xxxs: clamp(12px, 2.5vw, 30px);
-  --headline-xxs: clamp(14px, 3vw, 36px);
-  --headline-xs: clamp(16px, 3.5vw, 42px);
-  --headline-s: clamp(20px, 4vw, 60px);
-  --headline-m: clamp(28px, 4.5vw, 84px);
-  --headline-l: clamp(36px, 5vw, 120px);
-  --headline-xl: clamp(48px, 6vw, 180px);
-  --headline-xxl: clamp(72px, 8vw, 360px);
-  --headline-xxxl: clamp(88px, 8.5vw, 220px);
-
-  --site-margin: 5vw;
-  --content-margin: 3vw;
-  --content-margin-sm: 1.5vw;
-  --site-margin-outer: 10px;
-  --site-content-width: calc(100vw - (var(--site-margin-outer) * 2));
-  --section-vpad: 8vw;
-
-  --logo-width: clamp(36px, 3vw, 56px);
-  --logo-height: calc(var(--logo-width) * 0.742);
-  --header-height: max(68px, calc(var(--logo-height) + var(--content-margin-sm) * 2));
-
-  --border-width: 1.5px;
-  --radius-xxs: clamp(2px, 0.5vw, 4px);
-  --radius-xs: clamp(4px, 0.8vw, 8px);
-  --radius-s: clamp(8px, 1.2vw, 16px);
-  --radius-m: clamp(16px, 2vw, 32px);
-  --radius-l: clamp(24px, 2.5vw, 40px);
-  --radius-xl: clamp(32px, 3vw, 56px);
-  --radius-xxl: clamp(48px, 4vw, 80px);
+  --container-site: 90rem;
+  --site-gutter: max(1rem, min(5vw, 4.5rem));
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --dashed-line-x: repeating-linear-gradient(
+    to right,
+    var(--c-grid) 0,
+    var(--c-grid) 10px,
+    transparent 10px,
+    transparent 18px
+  );
+  --dashed-line-y: repeating-linear-gradient(
+    to bottom,
+    var(--c-grid) 0,
+    var(--c-grid) 10px,
+    transparent 10px,
+    transparent 18px
+  );
 }

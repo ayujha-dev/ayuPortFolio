@@ -1,35 +1,38 @@
 'use client';
 
 import React from 'react';
-import { CircadianProvider } from '@/context/CircadianContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 import { LenisProvider } from '@/context/LenisContext';
 import { TransitionProvider } from '@/context/TransitionContext';
-import { CoastalBackground } from '@/components/coastal/CoastalBackground';
+import { UnifiedParticleField } from '@/components/canvas/UnifiedParticleField';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
+import { ScrollRuler } from './ScrollRuler';
 import { TransitionOverlay } from './TransitionOverlay';
-import { CursorPill } from './CursorPill';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <CircadianProvider>
+    <ThemeProvider>
       <LenisProvider>
         <TransitionProvider>
-          <CoastalBackground />
           <a href="#main-content" className="skip-link">
-            Skip to main content
+            Skip to content
           </a>
-          <div className="swiss-frame-shell">
-            <SiteHeader />
-            <main id="main-content" className="swiss-main">
-              {children}
-            </main>
+
+          {/* Single persistent fixed full-viewport WebGL canvas behind all UI layers */}
+          <UnifiedParticleField />
+
+          <SiteHeader />
+
+          <main id="main-content" style={{ position: 'relative', zIndex: 1 }}>
+            {children}
             <SiteFooter />
-          </div>
-          <CursorPill />
+          </main>
+
+          <ScrollRuler />
           <TransitionOverlay />
         </TransitionProvider>
       </LenisProvider>
-    </CircadianProvider>
+    </ThemeProvider>
   );
 };

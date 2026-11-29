@@ -2,213 +2,208 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { Menu, Moon, Sun, Terminal, X } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 import { useTransitionNav } from '@/context/TransitionContext';
-import { CURATED_PROJECTS, OWNER } from '@/data/portfolio';
-import { STATIC_FORK_SNAPSHOTS } from '@/lib/github';
-import { useCircadian } from '@/context/CircadianContext';
-import { AyjMonogram } from './AyjMonogram';
+import { RollText } from '@/components/ui/RollText';
+import { ActionButton } from '@/components/ui/ActionButton';
+import { MenuOverlay } from './MenuOverlay';
+import { TerminalOverlay } from './TerminalOverlay';
 
-const HOME_SECTIONS = [
-  { id: 'work', label: 'WORK', href: '/#work' },
-  { id: 'about', label: 'ABOUT', href: '/#about' },
-  { id: 'contact', label: 'CONTACT', href: '/#contact' },
-] as const;
+const ROUTE_LABELS: Record<string, string> = {
+  '': 'index',
+  works: 'works',
+  work: 'works',
+  lab: 'lab',
+};
 
 export const SiteHeader: React.FC = () => {
   const pathname = usePathname();
+  const { isDark, toggleTheme } = useTheme();
   const { navigateTo } = useTransitionNav();
-  const { isDark } = useCircadian();
-  const [activeSection, setActiveSection] = useState<string>('hero');
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const mobileBtnRef = useRef<HTMLButtonElement | null>(null);
-  const firstDrawerLinkRef = useRef<HTMLAnchorElement | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const lastScrollY = useRef(0);
 
-  // Sync dynamic header tint on /work/[slug]
+  const seg = pathname.split('/')[1] ?? '';
+  const routeLabel = ROUTE_LABELS[seg] ?? seg;
+
+  // Hide cleanly on downward scroll, show on upward scroll (without pushing lower section banner)
   useEffect(() => {
-    const root = document.documentElement;
-    if (pathname.startsWith('/work/')) {
-      const slug = pathname.replace('/work/', '').replace(/\/+$/, '');
-      const project =
-        CURATED_PROJECTS.find((p) => p.slug === slug) ??
-        STATIC_FORK_SNAPSHOTS.find((p) => p.slug === slug);
-      if (project) {
-        const pal = isDark ? project.goldColors : project.normalColors;
-        root.style.setProperty('--header-tint', pal.headerBg);
-        root.style.setProperty('--header-ink', pal.headerInk);
-        return;
+    const syncHeaderState = (isVisible: boolean) => {
+      document.documentElement.dataset.headerVisible = isVisible ? 'true' : 'false';
+      window.dispatchEvent(new CustomEvent('ayj:header-visibility', { detail: isVisible }));
+    };
+    syncHeaderState(true);
+
+    const onScroll = () => {
+      if (menuOpen || terminalOpen) return;
+      const y = window.scrollY;
+      if (y < 60) {
+        setVisible(true);
+        syncHeaderState(true);
+      } else if (y > lastScrollY.current + 8) {
+        setVisible(false);
+        syncHeaderState(false);
+      } else if (y < lastScrollY.current - 8) {
+        setVisible(true);
+        syncHeaderState(true);
       }
-    }
-    root.style.removeProperty('--header-tint');
-    root.style.removeProperty('--header-ink');
-  }, [pathname, isDark]);
+      lastScrollY.current = y;
+    };
 
-  // Active section tracker via IntersectionObserver
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [menuOpen, terminalOpen]);
+
+  // Ctrl + ` shortcut for Terminal mode
   useEffect(() => {
-    if (pathname !== '/') {
-      setActiveSection('');
-      return;
-    }
-
-    const targets = ['hero', 'work', 'stack', 'about', 'contact']
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (!targets.length) return;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        }
-      },
-      { threshold: 0.35 },
-    );
-
-    targets.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [pathname]);
-
-  // Escape closes mobile drawer and restores trigger focus
-  useEffect(() => {
-    if (!drawerOpen) return;
-    firstDrawerLinkRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setDrawerOpen(false);
-        window.requestAnimationFrame(() => mobileBtnRef.current?.focus());
+      if (e.ctrlKey && e.key === '`') {
+        e.preventDefault();
+        setTerminalOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [drawerOpen]);
-
-  const handleLink = (
-    e: React.MouseEvent,
-    href: string,
-    opts?: { scrollTarget?: string; focusSelector?: string },
-  ) => {
-    e.preventDefault();
-    setDrawerOpen(false);
-    navigateTo(href, opts);
-  };
+  }, []);
 
   return (
     <>
-      <header className="site-header">
-        <div className="header-brand-cell">
-          <a
-            href="/"
-            className="header-logo-link"
-            aria-label={`${OWNER.name} — Home`}
-            onClick={(e) => handleLink(e, '/')}
-          >
-            <AyjMonogram id="header-ayj" height={30} />
-          </a>
-        </div>
-
-        <nav className="header-right-cell" aria-label="Primary navigation">
-          <ul className="header-nav-list">
-            {HOME_SECTIONS.map((sec) => {
-              const isActive =
-                (pathname === '/' && activeSection === sec.id) ||
-                (sec.id === 'work' && pathname.startsWith('/work/'));
-              return (
-                <li key={sec.id}>
-                  <a
-                    href={sec.href}
-                    className="header-nav-link"
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={(e) =>
-                      handleLink(e, sec.href, { scrollTarget: `#${sec.id}` })
-                    }
-                  >
-                    {isActive ? `• ${sec.label} •` : sec.label}
-                  </a>
-                </li>
-              );
-            })}
-            <li>
-              <a
-                href="/lab"
-                className="header-nav-link"
-                aria-current={pathname === '/lab' ? 'page' : undefined}
-                onClick={(e) => handleLink(e, '/lab')}
-              >
-                {pathname === '/lab' ? '• LAB •' : 'LAB'}
-              </a>
-            </li>
-          </ul>
-
-          <a
-            href="/#contact-form"
-            className="header-cta-btn"
-            onClick={(e) =>
-              handleLink(e, '/#contact-form', {
-                scrollTarget: '#contact-form',
-                focusSelector: '#contact-name',
-              })
-            }
-          >
-            LET&apos;S TALK
-          </a>
-
-          <button
-            ref={mobileBtnRef}
-            type="button"
-            className="header-mobile-btn"
-            aria-expanded={drawerOpen}
-            aria-controls="mobile-nav-drawer"
-            onClick={() => setDrawerOpen((prev) => !prev)}
-          >
-            {drawerOpen ? 'CLOSE' : 'MENU'}
-          </button>
-        </nav>
-      </header>
-
-      {drawerOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="mobile-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation menu"
-        >
-          <div className="mobile-drawer-links">
-            {HOME_SECTIONS.map((sec, idx) => (
-              <a
-                key={sec.id}
-                ref={idx === 0 ? firstDrawerLinkRef : undefined}
-                href={sec.href}
-                className="mobile-drawer-link"
-                onClick={(e) => handleLink(e, sec.href, { scrollTarget: `#${sec.id}` })}
-              >
-                {sec.label}
-              </a>
-            ))}
-            <a href="/lab" className="mobile-drawer-link" onClick={(e) => handleLink(e, '/lab')}>
-              LAB
+      <header className={`site-header ${visible ? '' : 'is-hidden'}`.trim()}>
+        <div className="header-inner">
+          {/* Left: Brand & Route */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/');
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                minHeight: '44px',
+                fontFamily: 'var(--font-mono), ui-monospace, monospace',
+                fontSize: '0.875rem',
+                fontWeight: 700,
+                letterSpacing: '0.28em',
+                textTransform: 'uppercase',
+              }}
+            >
+              <RollText text="AYUSHJHA" />
             </a>
+            <span
+              className="hidden md:inline"
+              style={{
+                fontFamily: 'var(--font-mono), ui-monospace, monospace',
+                fontSize: '10px',
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                color: 'var(--c-text-ghost)',
+              }}
+            >
+              / {routeLabel}
+            </span>
           </div>
 
-          <a
-            href="/#contact-form"
-            className="outline-btn"
-            onClick={(e) =>
-              handleLink(e, '/#contact-form', {
-                scrollTarget: '#contact-form',
-                focusSelector: '#contact-name',
-              })
-            }
+          {/* Center: True 50% horizontal + vertical centered MENU button */}
+          <button
+            type="button"
+            className="header-center-menu"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMenuOpen((p) => !p)}
+            style={{
+              minHeight: '44px',
+              paddingInline: '0.85rem',
+              fontFamily: 'var(--font-mono), ui-monospace, monospace',
+              fontSize: '0.75rem',
+              letterSpacing: '0.26em',
+              textTransform: 'uppercase',
+            }}
           >
-            <span>LET&apos;S TALK</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </a>
+            <RollText text={menuOpen ? 'CLOSE' : 'MENU'} />
+            {menuOpen ? (
+              <X size={16} strokeWidth={2.2} aria-hidden="true" />
+            ) : (
+              <Menu size={16} strokeWidth={2.2} aria-hidden="true" />
+            )}
+          </button>
+
+          {/* Right: Theme Toggle, Terminal Toggle, CTA + Mobile Menu */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <button
+              type="button"
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              title="Toggle theme"
+              className="header-icon-btn"
+              onClick={toggleTheme}
+            >
+              {isDark ? (
+                <Sun size={16} strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <Moon size={16} strokeWidth={2} aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Toggle terminal mode"
+              title="Terminal mode (Ctrl + `)"
+              className="header-icon-btn"
+              onClick={() => setTerminalOpen((p) => !p)}
+            >
+              <Terminal size={16} strokeWidth={2} aria-hidden="true" />
+            </button>
+
+            <div className="hidden sm:block">
+              <ActionButton
+                text="LET'S TALK"
+                href="/#contact"
+                scrollTarget="#contact"
+                focusSelector="#contact-name"
+                accent
+                badge
+              />
+            </div>
+
+            <button
+              type="button"
+              className="sm:hidden"
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setMenuOpen((p) => !p)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.4rem',
+                minHeight: '44px',
+                minWidth: '44px',
+                paddingInline: '0.5rem',
+                fontFamily: 'var(--font-mono), ui-monospace, monospace',
+                fontSize: '0.75rem',
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+              }}
+            >
+              <span>{menuOpen ? 'CLOSE' : 'MENU'}</span>
+              {menuOpen ? (
+                <X size={16} strokeWidth={2.2} aria-hidden="true" />
+              ) : (
+                <Menu size={16} strokeWidth={2.2} aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
-      )}
+      </header>
+
+      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <TerminalOverlay open={terminalOpen} onClose={() => setTerminalOpen(false)} />
     </>
   );
 };

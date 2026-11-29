@@ -1,28 +1,28 @@
 import type { Metadata } from 'next';
-import { Gasoek_One, Alumni_Sans, Onest } from 'next/font/google';
+import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
 import { AppShell } from '@/components/chrome/AppShell';
 import { OWNER } from '@/data/portfolio';
 
-const gasoekOne = Gasoek_One({
-  weight: '400',
+const spaceGrotesk = Space_Grotesk({
+  weight: ['500', '600', '700'],
   subsets: ['latin'],
-  variable: '--font-gasoek-one',
+  variable: '--font-display',
   display: 'swap',
 });
 
-const alumniSans = Alumni_Sans({
-  weight: ['500', '700'],
+const inter = Inter({
+  weight: ['400', '500', '600'],
   subsets: ['latin'],
-  variable: '--font-alumni-sans',
+  variable: '--font-body',
   display: 'swap',
 });
 
-const onest = Onest({
-  weight: ['400', '500', '600', '700'],
+const jetbrainsMono = JetBrains_Mono({
+  weight: ['400', '500', '700'],
   subsets: ['latin'],
-  variable: '--font-onest',
+  variable: '--font-mono',
   display: 'swap',
 });
 
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   description:
     'Portfolio of Ayush Kumar Jha (ayujha-dev): 1st-year B.Tech CSE (AI) student building calm minimalist web apps, browser AI experiments, and software alongside BL4NK.',
   icons: {
-    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23D6E7FF'/%3E%3Crect x='2' y='2' width='60' height='60' fill='none' stroke='%230B1221' stroke-width='4'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='24' fill='%230B1221'%3EAYJ%3C/text%3E%3C/svg%3E",
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230D0D0F'/%3E%3Crect x='2' y='2' width='60' height='60' fill='none' stroke='%23FF5A1F' stroke-width='4'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='900' font-size='22' fill='%23F5F5F7'%3EAYJ%3C/text%3E%3C/svg%3E",
   },
 };
 
@@ -39,9 +39,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
+      data-theme="dark"
       suppressHydrationWarning
-      className={`${gasoekOne.variable} ${alumniSans.variable} ${onest.variable}`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('ayj-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <AppShell>{children}</AppShell>
       </body>

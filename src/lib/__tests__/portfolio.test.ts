@@ -8,7 +8,6 @@ import {
 } from '@/data/portfolio';
 import { mergeReposWithCurated } from '@/lib/github';
 import { ContactPayloadSchema, POST as postContact } from '@/app/api/contact/route';
-import { computeAdaptiveUiTokens, getPhaseLabelForHour } from '@/context/CircadianContext';
 
 function luminance(hex: string): number {
   const clean = hex.replace('#', '');
@@ -168,21 +167,5 @@ describe('portfolio integrity, themes, and API contracts', () => {
     expect(mailtoJson.ok).toBe(true);
     expect(mailtoJson.delivery).toBe('mailto_fallback');
     expect(mailtoJson.mailtoUrl).toContain('mailto:sg7772904@gmail.com');
-  });
-
-  it('derives WCAG AA+ adaptive circadian UI tokens across day, dusk, and night', () => {
-    const midday = computeAdaptiveUiTokens(13);
-    const dusk = computeAdaptiveUiTokens(18);
-    const night = computeAdaptiveUiTokens(23);
-
-    expect(midday.isDark).toBe(false);
-    expect(dusk.isDark).toBe(true);
-    expect(night.isDark).toBe(true);
-
-    expect(getPhaseLabelForHour(13)).toBe('Sunlit Midday');
-    expect(getPhaseLabelForHour(23)).toBe('Starlit Night');
-
-    expect(contrastRatio(midday.ink, '#F4F8FF')).toBeGreaterThanOrEqual(7);
-    expect(contrastRatio(night.ink, '#0D172B')).toBeGreaterThanOrEqual(7);
   });
 });

@@ -188,18 +188,22 @@ export function mergeReposWithCurated(
         liveUrl: repo.homepage || undefined,
         featuredMedia: {
           type: 'image',
-          src: '/media/bl4nk-plate.png',
-          alt: `${repo.name} repository preview plate`,
-          width: 1200,
-          height: 800,
+          src: repo.name.toLowerCase().includes('ayuportfolio')
+            ? '/media/ayu-home.png'
+            : '/media/bl4nk-plate.png',
+          alt: `${repo.name} homepage preview`,
+          width: 1440,
+          height: 900,
         },
         gallery: [
           {
             type: 'image',
-            src: '/media/bl4nk-plate.png',
-            alt: `${repo.name} overview card`,
-            width: 1200,
-            height: 800,
+            src: repo.name.toLowerCase().includes('ayuportfolio')
+              ? '/media/ayu-home.png'
+              : '/media/bl4nk-plate.png',
+            alt: `${repo.name} homepage preview`,
+            width: 1440,
+            height: 900,
           },
         ],
         normalColors: {
