@@ -474,6 +474,56 @@ html.theme-transition ::after {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.hero-section {
+  position: relative;
+  min-height: 100dvh;
+  overflow: visible;
+  background-color: transparent;
+  color: var(--c-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+  padding-top: clamp(5.5rem, 10vh, 7.25rem);
+  padding-bottom: clamp(2rem, 5vh, 4rem);
+  z-index: 3;
+}
+
+.hero-split {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(1.75rem, 4vw, 3.25rem);
+}
+
+.hero-card-col {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .hero-section {
+    height: 100dvh;
+    min-height: 620px;
+    gap: 1rem;
+    padding-top: clamp(5rem, 9vh, 6.75rem);
+    padding-bottom: clamp(1.5rem, 4vh, 3.5rem);
+  }
+
+  .hero-split {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: end;
+  }
+
+  .hero-card-col {
+    justify-content: flex-end;
+    width: 340px;
+  }
+}
+
 @media (min-width: 1024px) {
   .grid-works-2col {
     grid-template-columns: repeat(2, minmax(0, 1fr));

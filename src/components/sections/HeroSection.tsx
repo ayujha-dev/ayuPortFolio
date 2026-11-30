@@ -3,14 +3,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ensureGsapRegistered, gsap } from '@/lib/gsap';
 import { OWNER } from '@/data/portfolio';
+import { PROFILE_CARD_DATA } from '@/data/profileCardData';
+import { useLenis } from '@/context/LenisContext';
 import { AccentAsterisk } from '@/components/ui/AccentAsterisk';
 import { ActionButton } from '@/components/ui/ActionButton';
+import { ProfileCard } from '@/components/ui/ProfileCard';
 
 export const HeroSection: React.FC = () => {
   const [istTime, setIstTime] = useState('--:--:--');
   const sectionRef = useRef<HTMLElement | null>(null);
   const heroCopyRef = useRef<HTMLDivElement | null>(null);
   const asteriskWrapRef = useRef<HTMLSpanElement | null>(null);
+  const { scrollTo } = useLenis();
 
   useEffect(() => {
     const updateClock = () => {
@@ -105,20 +109,7 @@ export const HeroSection: React.FC = () => {
       ref={sectionRef}
       id="hero"
       aria-label="Introduction"
-      style={{
-        position: 'relative',
-        height: '100dvh',
-        minHeight: '580px',
-        overflow: 'visible',
-        backgroundColor: 'transparent',
-        color: 'var(--c-text)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        paddingTop: 'clamp(5.5rem, 11vh, 7.5rem)',
-        paddingBottom: 'clamp(2rem, 6vh, 4.5rem)',
-        zIndex: 3,
-      }}
+      className="hero-section"
     >
       {/* Top Metadata Strip */}
       <div
@@ -154,93 +145,100 @@ export const HeroSection: React.FC = () => {
         </span>
       </div>
 
-      {/* Bottom-Left Bio, Quick Actions & Giant Display Name */}
-      <div
-        ref={heroCopyRef}
-        className="site-wrap site-gutter"
-        style={{
-          position: 'relative',
-          zIndex: 2,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'clamp(1rem, 2.5vh, 1.75rem)',
-        }}
-      >
+      {/* Asymmetric Split Hero: Headline + Intro on Left, 3D Flip ProfileCard on Right */}
+      <div className="site-wrap site-gutter hero-split">
         <div
-          className="glass-panel"
-          data-hero-reveal=""
+          ref={heroCopyRef}
           style={{
-            maxWidth: '30rem',
-            padding: 'clamp(1rem, 2vw, 1.35rem)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.9rem',
+            gap: 'clamp(1rem, 2.2vh, 1.6rem)',
+            minWidth: 0,
           }}
         >
-          <p
+          <div
+            className="glass-panel"
+            data-hero-reveal=""
             style={{
-              margin: 0,
-              fontSize: 'clamp(0.9375rem, 1.1vw, 1.0625rem)',
-              lineHeight: 1.6,
-              color: 'var(--c-text-2)',
-            }}
-          >
-            1st-Year B.Tech CSE (AI) student at NST ADYPU Pune building lightweight software and
-            utilities, designing minimalist Frontends and participating in Hackathons alongside my
-            team <strong style={{ color: 'var(--c-text)', fontWeight: 600 }}>{OWNER.studio}</strong>
-          </p>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
-            <ActionButton
-              text="Explore work"
-              href="/#work"
-              scrollTarget="#work"
-              accent
-              badge
-            />
-            <ActionButton text="GitHub" href={OWNER.github} external brand="github" />
-          </div>
-        </div>
-
-        <h1
-          style={{
-            margin: 0,
-            fontSize: 'clamp(3.6rem, 13.5vw, 13.5rem)',
-            lineHeight: 0.84,
-            fontWeight: 700,
-            letterSpacing: '-0.03em',
-            color: 'var(--c-text)',
-          }}
-        >
-          <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.06em' }}>
-            <span data-hero-reveal="" style={{ display: 'block' }}>
-              Ayush
-            </span>
-          </span>
-          <span
-            style={{
+              maxWidth: '30rem',
+              padding: 'clamp(1rem, 2vw, 1.35rem)',
               display: 'flex',
-              alignItems: 'flex-start',
-              paddingBottom: '0.06em',
+              flexDirection: 'column',
+              gap: '0.9rem',
             }}
           >
-            <span data-hero-reveal="" style={{ display: 'inline-block' }}>
-              Jha
-            </span>
-            <span
-              ref={asteriskWrapRef}
+            <p
               style={{
-                display: 'inline-flex',
-                marginTop: '0.06em',
-                marginLeft: '0.05em',
-                transformOrigin: 'center center',
-                willChange: 'transform',
+                margin: 0,
+                fontSize: 'clamp(0.9375rem, 1.1vw, 1.0625rem)',
+                lineHeight: 1.6,
+                color: 'var(--c-text-2)',
               }}
             >
-              <AccentAsterisk size="0.32em" />
+              1st-Year B.Tech CSE (AI) student at NST ADYPU Pune building lightweight software and
+              utilities, designing minimalist Frontends and participating in Hackathons alongside my
+              team <strong style={{ color: 'var(--c-text)', fontWeight: 600 }}>{OWNER.studio}</strong>
+            </p>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+              <ActionButton
+                text="Explore work"
+                href="/#work"
+                scrollTarget="#work"
+                accent
+                badge
+              />
+              <ActionButton text="GitHub" href={OWNER.github} external brand="github" />
+            </div>
+          </div>
+
+          <h1
+            style={{
+              margin: 0,
+              fontSize: 'clamp(3.25rem, 10.2vw, 10.6rem)',
+              lineHeight: 0.84,
+              fontWeight: 700,
+              letterSpacing: '-0.03em',
+              color: 'var(--c-text)',
+            }}
+          >
+            <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.06em' }}>
+              <span data-hero-reveal="" style={{ display: 'block' }}>
+                Ayush
+              </span>
             </span>
-          </span>
-        </h1>
+            <span
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                paddingBottom: '0.06em',
+              }}
+            >
+              <span data-hero-reveal="" style={{ display: 'inline-block' }}>
+                Jha
+              </span>
+              <span
+                ref={asteriskWrapRef}
+                style={{
+                  display: 'inline-flex',
+                  marginTop: '0.06em',
+                  marginLeft: '0.05em',
+                  transformOrigin: 'center center',
+                  willChange: 'transform',
+                }}
+              >
+                <AccentAsterisk size="0.32em" />
+              </span>
+            </span>
+          </h1>
+        </div>
+
+        <div className="hero-card-col" data-hero-reveal="">
+          <ProfileCard
+            data={PROFILE_CARD_DATA}
+            onContactClick={() => scrollTo('#contact', { focusSelector: '#contact-name' })}
+          />
+        </div>
       </div>
     </section>
   );

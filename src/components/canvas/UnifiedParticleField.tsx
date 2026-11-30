@@ -12,10 +12,15 @@ const VERTEX_SHADER = `
   attribute float aSeed;
   attribute float aSize;
   attribute float aBokeh;
+  attribute float aColorDelay;
+  attribute float aTwinkleMask;
+  attribute float aTwinklePhase;
+  attribute float aTwinkleSpeed;
 
   uniform float uTime;
   uniform float uScroll;
   uniform float uIsHome;
+  uniform float uReducedMotion;
   uniform vec2 uPointer;
   uniform vec2 uTilt;
   uniform vec2 uResolution;
@@ -26,6 +31,8 @@ const VERTEX_SHADER = `
   varying float vBokeh;
   varying float vAlpha;
   varying float vPhase;
+  varying float vColorMix;
+  varying float vTwinkleAlpha;
 
   vec3 curlOffset(vec3 p, float t, float seed) {
     float s = seed * 6.2831853;
@@ -104,15 +111,28 @@ const VERTEX_SHADER = `
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
+    // Selective slow twinkle (~30% of particles, frozen under reduced motion)
+    float twinkleWave = uReducedMotion > 0.5
+      ? 0.5
+      : (0.5 + 0.5 * sin(uTime * aTwinkleSpeed + aTwinklePhase));
+    float twinkleAlpha = mix(1.0, mix(0.55, 1.18, twinkleWave), aTwinkleMask);
+    float twinkleSize = mix(1.0, mix(0.85, 1.15, twinkleWave), aTwinkleMask);
+
     // Larger responsive particle size scaling cleanly with viewport
     float screenFactor = clamp(min(uResolution.x, uResolution.y) / 900.0, 0.72, 1.45);
     float distScale = 3.5 / max(1.0, -mvPosition.z);
-    gl_PointSize = clamp(aSize * screenFactor * (1.0 + aBokeh * 0.35) * distScale, 2.8, 9.5) * uPixelRatio;
+    gl_PointSize = clamp(aSize * screenFactor * (1.0 + aBokeh * 0.35) * distScale * twinkleSize, 2.8, 10.5) * uPixelRatio;
+
+    // White at hero top -> staggered organic transition to Signal Orange while scrolling down
+    float colorStart = 0.04 + aColorDelay * 0.14;
+    float colorEnd = colorStart + 0.18;
+    vColorMix = uIsHome < 0.5 ? 1.0 : smoothRange(colorStart, colorEnd, s);
 
     vSeed = aSeed;
     vBokeh = aBokeh;
     vAlpha = baseAlpha * clamp(0.6 + (pos.z + 1.5) * 0.25, 0.3, 1.0);
     vPhase = uTime * 0.45 + aSeed * 6.2831853 + s * 3.0;
+    vTwinkleAlpha = twinkleAlpha;
   }
 `;
 
@@ -122,6 +142,8 @@ const FRAGMENT_SHADER = `
   varying float vBokeh;
   varying float vAlpha;
   varying float vPhase;
+  varying float vColorMix;
+  varying float vTwinkleAlpha;
 
   void main() {
     vec2 cxy = 2.0 * gl_PointCoord - 1.0;
@@ -131,18 +153,29 @@ const FRAGMENT_SHADER = `
     float softness = mix(0.38, 0.08, vBokeh);
     float falloff = smoothstep(1.0, softness, r);
 
-    // Tight Signal Orange color ramp (reduced scatter, cohesive #E04812 -> #FF5A1F -> #FF8A54)
+    // Hero Starlight Off-White palette (#F5F5F7 core + #D4D4D8 depth)
+    vec3 starCore = uIsLight > 0.5 ? vec3(0.247, 0.247, 0.275) : vec3(0.961, 0.961, 0.969);
+    vec3 starDepth = uIsLight > 0.5 ? vec3(0.443, 0.443, 0.478) : vec3(0.831, 0.831, 0.847);
+    vec3 whiteCol = mix(starDepth, starCore, clamp(vSeed * 0.8 + 0.2, 0.0, 1.0));
+
+    // Signal Orange ember palette (#E04812 -> #FF5A1F -> #FF9B6A + sparse #F5F5F7 sparks)
     vec3 deepEmber = vec3(0.878, 0.282, 0.071);   // #E04812
     vec3 signalOrange = vec3(1.0, 0.353, 0.122);  // #FF5A1F
-    vec3 warmAmber = vec3(1.0, 0.541, 0.329);     // #FF8A54
+    vec3 warmAmber = vec3(1.0, 0.608, 0.416);     // #FF9B6A
 
     float t = clamp(vSeed * 0.85 + sin(vPhase) * 0.06, 0.0, 1.0);
-    vec3 col = t < 0.45
+    vec3 emberCol = t < 0.45
       ? mix(deepEmber, signalOrange, t / 0.45)
       : mix(signalOrange, warmAmber, (t - 0.45) / 0.55);
 
-    float alphaScale = uIsLight > 0.5 ? 0.65 : 1.0;
-    gl_FragColor = vec4(col, vAlpha * falloff * alphaScale);
+    if (vSeed > 0.92 && uIsLight < 0.5) {
+      emberCol = mix(emberCol, vec3(0.961, 0.961, 0.969), 0.72);
+    }
+
+    vec3 col = mix(whiteCol, emberCol, vColorMix);
+    float alphaScale = uIsLight > 0.5 ? 0.68 : 1.0;
+    float finalAlpha = clamp(vAlpha * falloff * vTwinkleAlpha * alphaScale, 0.0, 1.0);
+    gl_FragColor = vec4(col, finalAlpha);
   }
 `;
 
@@ -201,6 +234,10 @@ function buildMorphBuffers(count: number, isMobile: boolean) {
   const seeds = new Float32Array(count);
   const sizes = new Float32Array(count);
   const bokeh = new Float32Array(count);
+  const colorDelay = new Float32Array(count);
+  const twinkleMask = new Float32Array(count);
+  const twinklePhase = new Float32Array(count);
+  const twinkleSpeed = new Float32Array(count);
 
   const heroOffsetX = isMobile ? 0.0 : 0.72;
   const heroOffsetY = isMobile ? 0.25 : 0.06;
@@ -211,6 +248,10 @@ function buildMorphBuffers(count: number, isMobile: boolean) {
     seeds[i] = seed;
     sizes[i] = 3.2 + Math.random() * 4.2;
     bokeh[i] = Math.random();
+    colorDelay[i] = Math.random();
+    twinkleMask[i] = Math.random() < 0.3 ? 1.0 : 0.0;
+    twinklePhase[i] = Math.random() * Math.PI * 2;
+    twinkleSpeed[i] = 0.45 + Math.random() * 0.7;
 
     if (i < count * 0.68) {
       const [hx, hy, hz] = sampleSegmentsEvenly(
@@ -262,7 +303,19 @@ function buildMorphBuffers(count: number, isMobile: boolean) {
     closePos[i * 3 + 2] = cz;
   }
 
-  return { heroPos, wavePos, latticePos, closePos, seeds, sizes, bokeh };
+  return {
+    heroPos,
+    wavePos,
+    latticePos,
+    closePos,
+    seeds,
+    sizes,
+    bokeh,
+    colorDelay,
+    twinkleMask,
+    twinklePhase,
+    twinkleSpeed,
+  };
 }
 
 function computeFormScale(width: number, height: number): number {
@@ -319,10 +372,19 @@ export const UnifiedParticleField: React.FC = () => {
     camera.position.z = isMobile ? 5.2 : 4.25;
 
     const count = isMobile ? 950 : 1850;
-    const { heroPos, wavePos, latticePos, closePos, seeds, sizes, bokeh } = buildMorphBuffers(
-      count,
-      isMobile,
-    );
+    const {
+      heroPos,
+      wavePos,
+      latticePos,
+      closePos,
+      seeds,
+      sizes,
+      bokeh,
+      colorDelay,
+      twinkleMask,
+      twinklePhase,
+      twinkleSpeed,
+    } = buildMorphBuffers(count, isMobile);
 
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(heroPos, 3));
@@ -332,6 +394,10 @@ export const UnifiedParticleField: React.FC = () => {
     geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
     geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
     geometry.setAttribute('aBokeh', new THREE.BufferAttribute(bokeh, 1));
+    geometry.setAttribute('aColorDelay', new THREE.BufferAttribute(colorDelay, 1));
+    geometry.setAttribute('aTwinkleMask', new THREE.BufferAttribute(twinkleMask, 1));
+    geometry.setAttribute('aTwinklePhase', new THREE.BufferAttribute(twinklePhase, 1));
+    geometry.setAttribute('aTwinkleSpeed', new THREE.BufferAttribute(twinkleSpeed, 1));
 
     const isLight = document.documentElement.dataset.theme === 'light';
 
@@ -346,6 +412,7 @@ export const UnifiedParticleField: React.FC = () => {
         uScroll: { value: 0 },
         uIsHome: { value: isHome ? 1.0 : 0.0 },
         uIsLight: { value: isLight ? 1.0 : 0.0 },
+        uReducedMotion: { value: reduced ? 1.0 : 0.0 },
         uPointer: { value: new THREE.Vector2(99, 99) },
         uTilt: { value: new THREE.Vector2(0, 0) },
         uResolution: { value: new THREE.Vector2(width, height) },
